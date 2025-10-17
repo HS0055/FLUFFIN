@@ -50,7 +50,7 @@ const ConversionFunnel = ({ t, scrollToForm, language }) => {
             )}
           </h2>
           <p className="text-xl text-gray-300 mb-8">
-            {language === 'en' && 'But you? You're about to learn exactly what separates struggling models from six-figure earners.'}
+            {language === 'en' && "But you? You're about to learn exactly what separates struggling models from six-figure earners."}
             {language === 'es' && '¿Pero tú? Estás a punto de aprender qué separa a las modelos que luchan de las que ganan seis cifras.'}
             {language === 'ru' && 'Но ты? Ты скоро узнаешь, что отличает борющихся моделей от тех, кто зарабатывает шестизначные суммы.'}
           </p>
