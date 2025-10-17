@@ -232,6 +232,9 @@ const Home = () => {
         </div>
       </section>
 
+      {/* Conversion Funnel - Educational & Engaging */}
+      <ConversionFunnel t={t} scrollToForm={scrollToForm} language={language} />
+
       {/* Benefits Section */}
       <section id="benefits" className="py-24 px-6 bg-gradient-to-b from-transparent via-pink-500/5 to-transparent">
         <div className="max-w-6xl mx-auto">
