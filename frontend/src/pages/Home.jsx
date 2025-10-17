@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useToast } from '../hooks/use-toast';
 import { saveMockApplication } from '../mock';
 import { translations, videoURLs } from '../translations';
+import ConversionFunnel from '../components/ConversionFunnel';
 
 const Home = () => {
   const { toast } = useToast();
