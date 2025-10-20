@@ -24,9 +24,9 @@ const ConversionFunnel = ({ scrollToForm, language }) => {
 
   const content = {
     en: {
-      hook: 'Most Models Fail Because They Don't Know These Secrets',
+      hook: 'Most Models Fail Because They Do Not Know These Secrets',
       hookSub: 'But you? You are about to learn exactly what separates struggling models from six-figure earners.',
-      realTitle: 'Let's Be Real For a Second...',
+      realTitle: 'Lets Be Real For a Second...',
       withoutTitle: 'Without Fluffin',
       withTitle: 'With Fluffin',
       calcTitle: 'Calculate Your Potential Income',
