@@ -1,74 +1,304 @@
-from fastapi import FastAPI, APIRouter
 from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
-import os
-import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
-
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
+import os
+import re
+import uuid
+import logging
+import bcrypt
+import jwt
+from datetime import datetime, timezone, timedelta
+from typing import List, Optional, Any, Dict
+
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
+from fastapi.responses import PlainTextResponse
+from starlette.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel, Field, EmailStr, ConfigDict
+
+from adpage_template import render_adpage_html
+
+
+# ---------- Config ----------
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+JWT_SECRET = os.environ['JWT_SECRET']
+JWT_ALG = "HS256"
+ACCESS_TTL_MIN = 60 * 24  # 1 day
 
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+app = FastAPI(title="Fluffin Admin API")
+api = APIRouter(prefix="/api")
+logger = logging.getLogger("fluffin")
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+# ---------- Helpers ----------
+def hash_password(p: str) -> str:
+    return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
+def verify_password(p: str, h: str) -> bool:
+    try:
+        return bcrypt.checkpw(p.encode(), h.encode())
+    except Exception:
+        return False
+
+
+def create_access_token(user_id: str, email: str) -> str:
+    payload = {
+        "sub": user_id,
+        "email": email,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TTL_MIN),
+        "type": "access",
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALG)
+
+
+async def get_current_user(request: Request) -> dict:
+    token = request.cookies.get("access_token")
+    if not token:
+        auth = request.headers.get("Authorization", "")
+        if auth.startswith("Bearer "):
+            token = auth[7:]
+    if not token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALG])
+        if payload.get("type") != "access":
+            raise HTTPException(status_code=401, detail="Invalid token type")
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0, "password_hash": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    return user
+
+
+def slugify(v: str) -> str:
+    v = (v or "").strip().lower()
+    v = re.sub(r"[^a-z0-9]+", "-", v)
+    v = re.sub(r"-+", "-", v).strip("-")
+    return v or uuid.uuid4().hex[:8]
+
+
+# ---------- Models ----------
+class LoginBody(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class UserOut(BaseModel):
+    id: str
+    email: EmailStr
+    name: str
+    role: str
+
+
+class AdPageIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    model_name: str = Field(..., min_length=1, max_length=60)
+    tagline: Optional[str] = ""
+    bio: Optional[str] = ""
+    location: Optional[str] = ""
+    cta_link: Optional[str] = ""
+    cta_label: Optional[str] = "Send her a message"
+    main_photo: Optional[str] = ""            # data URL or https
+    tease_photos: List[str] = Field(default_factory=list)
+    viewer_count: int = 247
+    spots_left: int = 2
+    slug: Optional[str] = None
+
+
+class AdPageOut(AdPageIn):
+    id: str
+    slug: str
+    created_at: str
+    updated_at: str
+
+
+# ---------- Startup ----------
+@app.on_event("startup")
+async def on_startup():
+    # indexes
+    await db.users.create_index("email", unique=True)
+    await db.users.create_index("id", unique=True)
+    await db.adpages.create_index("slug", unique=True)
+    await db.adpages.create_index("id", unique=True)
+    # seed admin
+    admin_email = os.environ["ADMIN_EMAIL"].lower()
+    admin_password = os.environ["ADMIN_PASSWORD"]
+    existing = await db.users.find_one({"email": admin_email})
+    if existing is None:
+        await db.users.insert_one({
+            "id": str(uuid.uuid4()),
+            "email": admin_email,
+            "password_hash": hash_password(admin_password),
+            "name": "Admin",
+            "role": "admin",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
+        logger.info("Seeded admin user: %s", admin_email)
+    elif not verify_password(admin_password, existing["password_hash"]):
+        await db.users.update_one(
+            {"email": admin_email},
+            {"$set": {"password_hash": hash_password(admin_password)}},
+        )
+        logger.info("Updated admin password for: %s", admin_email)
+
+
+@app.on_event("shutdown")
+async def on_shutdown():
+    client.close()
+
+
+# ---------- Routes ----------
+@api.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Fluffin Admin API", "ok": True}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+# --- Auth ---
+@api.post("/auth/login")
+async def login(body: LoginBody, response: Response):
+    email = body.email.lower()
+    user = await db.users.find_one({"email": email})
+    if not user or not verify_password(body.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    token = create_access_token(user["id"], user["email"])
+    response.set_cookie(
+        key="access_token", value=token, httponly=True, secure=True,
+        samesite="none", max_age=ACCESS_TTL_MIN * 60, path="/",
+    )
+    return {
+        "user": {"id": user["id"], "email": user["email"], "name": user["name"], "role": user["role"]},
+        "access_token": token,
+    }
 
-# Include the router in the main app
-app.include_router(api_router)
 
+@api.get("/auth/me")
+async def me(user: dict = Depends(get_current_user)):
+    return {"id": user["id"], "email": user["email"], "name": user["name"], "role": user["role"]}
+
+
+@api.post("/auth/logout")
+async def logout(response: Response):
+    response.delete_cookie("access_token", path="/")
+    return {"ok": True}
+
+
+# --- Admin Ad Pages ---
+async def _next_unique_slug(base: str, exclude_id: Optional[str] = None) -> str:
+    base = slugify(base)
+    s = base
+    i = 1
+    while True:
+        q: Dict[str, Any] = {"slug": s}
+        if exclude_id:
+            q["id"] = {"$ne": exclude_id}
+        hit = await db.adpages.find_one(q, {"_id": 0, "id": 1})
+        if not hit:
+            return s
+        i += 1
+        s = f"{base}-{i}"
+
+
+def _doc_to_out(doc: Dict[str, Any]) -> Dict[str, Any]:
+    doc.pop("_id", None)
+    return doc
+
+
+@api.post("/admin/adpages", response_model=AdPageOut)
+async def create_adpage(body: AdPageIn, user: dict = Depends(get_current_user)):
+    now = datetime.now(timezone.utc).isoformat()
+    slug_src = body.slug or body.model_name
+    slug = await _next_unique_slug(slug_src)
+    doc = body.model_dump()
+    doc.update({"id": str(uuid.uuid4()), "slug": slug, "created_at": now, "updated_at": now})
+    await db.adpages.insert_one(doc.copy())
+    return _doc_to_out(doc)
+
+
+@api.get("/admin/adpages", response_model=List[AdPageOut])
+async def list_adpages(user: dict = Depends(get_current_user)):
+    items = await db.adpages.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return items
+
+
+@api.get("/admin/adpages/{pid}", response_model=AdPageOut)
+async def get_adpage(pid: str, user: dict = Depends(get_current_user)):
+    item = await db.adpages.find_one({"id": pid}, {"_id": 0})
+    if not item:
+        raise HTTPException(status_code=404, detail="Not found")
+    return item
+
+
+@api.put("/admin/adpages/{pid}", response_model=AdPageOut)
+async def update_adpage(pid: str, body: AdPageIn, user: dict = Depends(get_current_user)):
+    existing = await db.adpages.find_one({"id": pid}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Not found")
+    update = body.model_dump()
+    slug_src = body.slug or body.model_name
+    if slug_src and slugify(slug_src) != existing["slug"]:
+        update["slug"] = await _next_unique_slug(slug_src, exclude_id=pid)
+    else:
+        update["slug"] = existing["slug"]
+    update["updated_at"] = datetime.now(timezone.utc).isoformat()
+    await db.adpages.update_one({"id": pid}, {"$set": update})
+    merged = {**existing, **update}
+    return merged
+
+
+@api.delete("/admin/adpages/{pid}")
+async def delete_adpage(pid: str, user: dict = Depends(get_current_user)):
+    res = await db.adpages.delete_one({"id": pid})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"ok": True}
+
+
+@api.get("/admin/adpages/{pid}/html", response_class=PlainTextResponse)
+async def adpage_html(pid: str, user: dict = Depends(get_current_user)):
+    item = await db.adpages.find_one({"id": pid}, {"_id": 0})
+    if not item:
+        raise HTTPException(status_code=404, detail="Not found")
+    html_str = render_adpage_html(item)
+    filename = f"{item.get('slug','adpage')}.html"
+    return PlainTextResponse(
+        content=html_str,
+        media_type="text/html; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+# --- Public ---
+@api.get("/public/adpages/{slug}", response_model=AdPageOut)
+async def public_adpage(slug: str):
+    item = await db.adpages.find_one({"slug": slug}, {"_id": 0})
+    if not item:
+        raise HTTPException(status_code=404, detail="Not found")
+    return item
+
+
+@api.get("/public/adpages/{slug}/html", response_class=PlainTextResponse)
+async def public_adpage_html(slug: str):
+    item = await db.adpages.find_one({"slug": slug}, {"_id": 0})
+    if not item:
+        raise HTTPException(status_code=404, detail="Not found")
+    return PlainTextResponse(content=render_adpage_html(item), media_type="text/html; charset=utf-8")
+
+
+# mount router
+app.include_router(api)
+
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -76,14 +306,3 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
-
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
