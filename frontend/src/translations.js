@@ -351,7 +351,7 @@ export const translations = {
 
 // Video URLs for each language (placeholder - user will add actual URLs)
 export const videoURLs = {
-  en: '', // English video URL
+  en: 'https://www.youtube.com/watch?v=9GtGnzv4aLw', // English video URL
   es: '', // Spanish video URL
   ru: ''  // Russian video URL
 };
