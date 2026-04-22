@@ -29,6 +29,7 @@ const content = {
     s1_webcam: 'I\'m open to live webcam sessions (we never force you on camera)',
     s1_of: 'I\'m open to building an OnlyFans presence',
     s1_brand: 'I want to build a long-term luxury brand — not just quick money',
+    s1_boundaries: 'Your boundaries — our respect. Always.',
 
     s2_title: "The lifestyle you're stepping into",
     s2_sub: 'No pressure — just pick what fits. You keep control.',
@@ -72,6 +73,7 @@ const content = {
     s1_webcam: 'Estoy abierta a sesiones en webcam (nunca te obligamos)',
     s1_of: 'Estoy abierta a construir una presencia en OnlyFans',
     s1_brand: 'Quiero construir una marca de lujo a largo plazo',
+    s1_boundaries: 'Tus límites — nuestro respeto. Siempre.',
     s2_title: 'El estilo de vida que eliges', s2_sub: 'Sin presión — tú eliges.',
     s2_hours: '¿Cuántas horas/día puedes trabajar?',
     s2_h1: '2–4h (parcial)', s2_h2: '4–6h (constante)', s2_h3: '6–8h (imperio)',
@@ -100,6 +102,7 @@ const content = {
     s1_webcam: 'Я открыта для вебкам-сессий (никогда не заставляем)',
     s1_of: 'Я открыта строить OnlyFans-присутствие',
     s1_brand: 'Хочу строить долгосрочный люкс-бренд',
+    s1_boundaries: 'Твои границы — наше уважение. Всегда.',
     s2_title: 'Образ жизни, который ты выбираешь', s2_sub: 'Без давления — ты сама выбираешь.',
     s2_hours: 'Сколько часов/день можешь работать?',
     s2_h1: '2–4ч (частично)', s2_h2: '4–6ч (стабильно)', s2_h3: '6–8ч (полная империя)',
@@ -191,7 +194,7 @@ const QualificationFunnel = ({ language = 'en' }) => {
                   <span className="text-base text-zinc-100">{label}</span>
                 </label>
               ))}
-              <div className="flex items-center gap-2 text-xs text-teal-300/80 mt-2"><Shield className="w-4 h-4" /> Your boundaries — our respect. Always.</div>
+              <div className="flex items-center gap-2 text-xs text-teal-300/80 mt-2"><Shield className="w-4 h-4" /> {t.s1_boundaries}</div>
             </div>
           )}
 

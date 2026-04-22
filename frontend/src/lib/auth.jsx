@@ -8,6 +8,12 @@ export const AuthProvider = ({ children }) => {
   const [booted, setBooted] = useState(false);
 
   const refresh = useCallback(async () => {
+    // Only probe auth on admin routes — avoids noisy 401 on the public landing page.
+    if (!window.location.pathname.startsWith('/admin')) {
+      setUser(false);
+      setBooted(true);
+      return;
+    }
     try {
       const { data } = await api.get('/auth/me');
       setUser(data);
