@@ -153,7 +153,7 @@ const OpportunityAwareness = ({ language, scrollToForm }) => {
           <Button 
             onClick={scrollToForm} 
             size="lg" 
-            className="bg-gradient-to-r from-pink-500 to-teal-500 hover:from-pink-400 hover:to-teal-400 text-white font-bold px-16 py-8 text-2xl transition-all duration-300 hover:scale-110 hover:shadow-2xl hover:shadow-teal-500/50 animate-pulse"
+            className="bg-gradient-to-r from-pink-500 to-teal-500 hover:from-pink-400 hover:to-teal-400 text-black font-bold px-10 py-6 text-base transition-all duration-300 hover:scale-105"
           >
             <Zap className="mr-3 w-8 h-8" />
             {t.cta}

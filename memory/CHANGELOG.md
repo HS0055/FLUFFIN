@@ -1,5 +1,19 @@
 # Fluffin — Changelog
 
+## 2026-02 — Iter 5 · Landing page overhaul (10-point conversion + visual refresh)
+- **Hero rebuilt**: image backdrop, "Try it for 7 days. Cancel anytime." (Soft Identity Shift), reveal-up entrance animations
+- **HeaderCountdown** sticky bar above nav (3d countdown to March intake)
+- **Press credibility bar** — "As featured in FORBES / VICE / BUSTLE…"
+- **LiveNotifications** — rotating toasts bottom-left every ~9s (EN/ES/RU pools)
+- **Dead "Learn More" replaced** with VideoModalButton (60-sec explainer modal with placeholder)
+- **CountUp animated stats** on scroll (500+, $5M+, 72h, 85%) via IntersectionObserver
+- **HowItWorks 4-step timeline** (Apply → Verify → Launch → Earn) replacing the old generic Benefits block
+- **OpportunityAwareness toned down** — no emojis, smaller type, removed pulse animations
+- **QualificationFunnel compressed 5 → 4 steps** (merged About + Contact)
+- **FinalCta** — dramatic "One door. Either you walk through it tonight, or someone else does." closer with handwritten signature
+- Added `slide-in` and `reveal-up` CSS keyframes
+- Tested: **100% frontend** verified (iteration_5); backend unchanged from iter 4 (100%/38 pytest still green)
+
 ## 2026-02 — Iter 4 · Photo verification + UGC testimonials + visual richness
 - **5-step QualificationFunnel** — new step 5 "Camera check" requires 3 photos captured via phone camera (`<input capture="user">` forces front camera on mobile, blocks gallery)
 - Backend `POST /api/applications` validates: age+english first, then `len(photos)>=3`, then photo format (data:image/ or https)

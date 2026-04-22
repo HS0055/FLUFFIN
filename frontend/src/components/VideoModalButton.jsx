@@ -27,7 +27,7 @@ const VideoModalButton = ({ language = 'en', videoURL }) => {
               <div className="w-full h-full flex flex-col items-center justify-center text-zinc-400 gap-3">
                 <Play className="w-12 h-12 text-pink-400" />
                 <div className="text-lg font-semibold text-zinc-200">60-sec explainer coming soon</div>
-                <div className="text-sm">We\u2019re producing a fresh one in each language. In the meantime, the journey below has everything.</div>
+                <div className="text-sm">We&rsquo;re producing a fresh one in each language. In the meantime, the journey below has everything.</div>
               </div>
             )}
             <button data-testid="video-modal-close" onClick={() => setOpen(false)} className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 border border-zinc-700 text-white flex items-center justify-center">
