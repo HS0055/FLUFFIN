@@ -11,6 +11,7 @@ import OpportunityAwareness from '../components/OpportunityAwareness';
 import TestimonialsSection from '../components/TestimonialsSection';
 import QualificationFunnel from '../components/QualificationFunnel';
 import StickyExitCta from '../components/StickyExitCta';
+import CommunityAvatars, { AvatarsMarquee } from '../components/CommunityAvatars';
 
 const languageNames = { en: 'English', es: 'Español', ru: 'Русский' };
 
@@ -95,6 +96,7 @@ const Home = () => {
               {t.hero.cta2}
             </Button>
           </div>
+          <CommunityAvatars language={language} />
           <div className="mt-16 flex justify-center">
             <ChevronDown className="w-8 h-8 text-teal-400 animate-bounce" />
           </div>
@@ -103,6 +105,9 @@ const Home = () => {
 
       {/* Micro-commitment (3 yes-clicks) */}
       <MicroCommitment language={language} scrollToForm={scrollToForm} />
+
+      {/* Community avatars marquee — visual break */}
+      <AvatarsMarquee />
 
       {/* Dual path choice */}
       <DualPathChoice language={language} onChoose={handlePathPick} />

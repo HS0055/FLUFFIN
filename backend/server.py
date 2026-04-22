@@ -145,6 +145,8 @@ class ApplicationIn(BaseModel):
     # Step 4 — contact
     email: EmailStr
     contact: Optional[str] = ""
+    # Step 5 — verification photos (3 required, camera-captured data URLs)
+    photos: List[str] = Field(default_factory=list)
     # meta
     language: Optional[str] = "en"
 
@@ -334,9 +336,17 @@ ALLOWED_STATUSES = {"new", "approved", "rejected"}
 async def create_application(body: ApplicationIn):
     if not (body.age_confirm and body.english_confirm):
         raise HTTPException(status_code=400, detail="18+ and basic English must be confirmed")
+    if len(body.photos) < 3:
+        raise HTTPException(status_code=400, detail="3 verification photos are required")
+    # sanity: each photo must look like an image data URL or http(s) url
+    for p in body.photos[:3]:
+        if not (p.startswith("data:image/") or p.startswith("http://") or p.startswith("https://")):
+            raise HTTPException(status_code=400, detail="Invalid photo format")
     now = datetime.now(timezone.utc).isoformat()
     doc = body.model_dump()
     doc["email"] = doc["email"].lower()
+    # keep only the first 3 photos
+    doc["photos"] = doc["photos"][:3]
     doc.update({
         "id": str(uuid.uuid4()),
         "status": "new",

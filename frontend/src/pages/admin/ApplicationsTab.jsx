@@ -119,6 +119,18 @@ export default function ApplicationsTab() {
                 {openExp && (
                   <div className="px-4 md:px-5 pb-5 pt-1 border-t border-zinc-900 grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
+                      {(a.photos || []).length ? (
+                        <div className="mb-4">
+                          <div className="text-[10px] uppercase tracking-widest text-zinc-500 mb-2">Verification photos</div>
+                          <div className="grid grid-cols-3 gap-2">
+                            {(a.photos || []).slice(0, 3).map((src, i) => (
+                              <a key={i} href={src} target="_blank" rel="noreferrer" data-testid={`app-photo-${a.id}-${i}`} className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-zinc-800 hover:border-teal-400 transition-colors">
+                                <img src={src} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
                       <Row label="Hours / goal" value={`${HOURS_LABEL[a.hours] || a.hours || '—'} · ${GOAL_LABEL[a.goal] || a.goal || '—'}`} />
                       <Row label="Socials" value={a.socials || '—'} />
                       <Row label="Contact" value={a.contact || '—'} icon={<MessageCircle className="w-3.5 h-3.5" />} />

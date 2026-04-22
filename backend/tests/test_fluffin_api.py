@@ -212,6 +212,13 @@ class TestPublicContact:
 
 
 # ---------------- Applications ----------------
+VALID_PHOTOS = [
+    "data:image/png;base64,aa",
+    "data:image/png;base64,bb",
+    "data:image/png;base64,cc",
+]
+
+
 def _valid_app_payload(name="TEST_Applicant"):
     return {
         "age_confirm": True,
@@ -229,6 +236,7 @@ def _valid_app_payload(name="TEST_Applicant"):
         "email": f"test_{name.lower()}@example.com",
         "contact": "@tg_handle",
         "language": "en",
+        "photos": list(VALID_PHOTOS),
     }
 
 
@@ -244,7 +252,76 @@ class TestApplications:
         assert data["id"] and data["created_at"] and data["updated_at"]
         assert data["name"] == "TEST_AppA"
         assert data["email"] == "test_test_appa@example.com"
+        assert isinstance(data["photos"], list) and len(data["photos"]) == 3
         TestApplications.created_ids.append(data["id"])
+
+    # ---- Photo validation (Iteration 4) ----
+    def test_create_rejects_missing_photos(self):
+        p = _valid_app_payload("TEST_NoPhotos")
+        p["photos"] = []
+        r = requests.post(f"{API}/applications", json=p)
+        assert r.status_code == 400
+        assert "verification photos" in r.json().get("detail", "").lower()
+
+    def test_create_rejects_too_few_photos(self):
+        p = _valid_app_payload("TEST_TwoPhotos")
+        p["photos"] = ["data:image/png;base64,aa", "data:image/png;base64,bb"]
+        r = requests.post(f"{API}/applications", json=p)
+        assert r.status_code == 400
+        assert "verification photos" in r.json().get("detail", "").lower()
+
+    def test_create_rejects_invalid_photo_format(self):
+        p = _valid_app_payload("TEST_BadPhoto")
+        p["photos"] = ["data:image/png;base64,aa", "not-a-valid-photo-string", "data:image/png;base64,cc"]
+        r = requests.post(f"{API}/applications", json=p)
+        assert r.status_code == 400
+        assert "Invalid photo format" in r.json().get("detail", "")
+
+    def test_age_check_runs_before_photo_check(self):
+        """Even when no photos provided, age/english error must be returned first."""
+        p = _valid_app_payload("TEST_AgeFirst")
+        p["age_confirm"] = False
+        p["photos"] = []
+        r = requests.post(f"{API}/applications", json=p)
+        assert r.status_code == 400
+        assert "18+" in r.json().get("detail", "")
+
+    def test_only_first_three_photos_kept(self):
+        p = _valid_app_payload("TEST_FourPhotos")
+        p["photos"] = [
+            "data:image/png;base64,aa",
+            "data:image/png;base64,bb",
+            "data:image/png;base64,cc",
+            "data:image/png;base64,dd",
+        ]
+        r = requests.post(f"{API}/applications", json=p)
+        assert r.status_code == 200, r.text
+        data = r.json()
+        assert len(data["photos"]) == 3
+        assert data["photos"][2] == "data:image/png;base64,cc"
+        TestApplications.created_ids.append(data["id"])
+
+    def test_create_accepts_https_photo(self):
+        p = _valid_app_payload("TEST_HttpsPhoto")
+        p["photos"] = [
+            "https://example.com/a.jpg",
+            "data:image/png;base64,bb",
+            "data:image/png;base64,cc",
+        ]
+        r = requests.post(f"{API}/applications", json=p)
+        assert r.status_code == 200
+        TestApplications.created_ids.append(r.json()["id"])
+
+    def test_admin_list_includes_photos_field(self, auth):
+        r = requests.get(f"{API}/admin/applications", headers=auth)
+        assert r.status_code == 200
+        items = r.json()
+        # find one of our created
+        ours = [it for it in items if it["id"] in TestApplications.created_ids]
+        assert ours, "no test apps found"
+        for it in ours:
+            assert "photos" in it
+            assert isinstance(it["photos"], list)
 
     def test_create_rejects_no_age_confirm(self):
         p = _valid_app_payload("TEST_NoAge")

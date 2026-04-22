@@ -3,7 +3,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
-import { ArrowRight, ArrowLeft, CheckCircle2, Sparkles, Shield, Zap, Send, MessageCircle, Loader2 } from 'lucide-react';
+import { ArrowRight, ArrowLeft, CheckCircle2, Sparkles, Shield, Zap, Send, MessageCircle, Loader2, Camera, X } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 import { api, formatApiError } from '../lib/api';
 
@@ -20,7 +20,7 @@ const content = {
     submit: 'Claim my spot',
     submittingSuccess: 'You\'re in. We\'ll DM you within minutes on Telegram/WhatsApp.',
     checkAll: 'Please confirm all required points to continue',
-    steps: ['The basics', 'Your lifestyle', 'About you', 'One last thing'],
+    steps: ['The basics', 'Your lifestyle', 'About you', 'Contact', 'Camera verify'],
 
     s1_title: 'The non-negotiables',
     s1_sub: 'These keep our community safe and premium. Tick what\'s true for you.',
@@ -56,6 +56,14 @@ const content = {
     s4_email: 'Email',
     s4_contact: 'Best contact (Telegram @ or WhatsApp number)',
     s4_note: 'By submitting you confirm you are 18+ and agree to our privacy terms. We never share your info.',
+    s5_title: 'Camera check — 3 quick photos',
+    s5_sub: 'These are for us to verify you\'re real. No filters. No gallery uploads. Only your phone camera.',
+    s5_cap1: 'Straight face',
+    s5_cap2: 'Slight smile',
+    s5_cap3: 'Side angle',
+    s5_take: 'Take photo',
+    s5_retake: 'Retake',
+    s5_warn: 'Camera only — we block gallery uploads. Your photos stay private and are used only to verify you.',
     success_title: "You're in.",
     success_sub: 'Your application is on our desk. We reply within minutes on Telegram or WhatsApp.',
     success_tg: 'Open Telegram',
@@ -90,6 +98,11 @@ const content = {
     s4_title: 'Cómo contactarte', s4_sub: 'Respondemos en minutos por Telegram o WhatsApp.',
     s4_email: 'Correo', s4_contact: 'Mejor contacto (Telegram @ o WhatsApp)',
     s4_note: 'Al enviar confirmas que eres 18+ y aceptas nuestra privacidad.',
+    s5_title: 'Cámara — 3 fotos rápidas',
+    s5_sub: 'Son para verificar que eres real. Sin filtros. Sin galería. Solo tu cámara.',
+    s5_cap1: 'Cara neutral', s5_cap2: 'Sonrisa leve', s5_cap3: 'Perfil',
+    s5_take: 'Tomar foto', s5_retake: 'Repetir',
+    s5_warn: 'Solo cámara — bloqueamos la galería. Tus fotos son privadas y solo para verificación.',
     success_title: 'Lo lograste.',
     success_sub: 'Tu solicitud está en nuestra mesa. Respondemos en minutos por Telegram o WhatsApp.',
     success_tg: 'Abrir Telegram',
@@ -124,6 +137,11 @@ const content = {
     s4_title: 'Как с тобой связаться', s4_sub: 'Отвечаем за минуты в Telegram/WhatsApp.',
     s4_email: 'Email', s4_contact: 'Лучший контакт (Telegram @ или WhatsApp)',
     s4_note: 'Отправляя, подтверждаешь 18+ и наши условия приватности.',
+    s5_title: 'Камера — 3 быстрых фото',
+    s5_sub: 'Нужно, чтобы проверить, что ты реальная. Без фильтров. Без галереи. Только твоя камера.',
+    s5_cap1: 'Нейтральное лицо', s5_cap2: 'Лёгкая улыбка', s5_cap3: 'В профиль',
+    s5_take: 'Снять', s5_retake: 'Переснять',
+    s5_warn: 'Только камера — галерея заблокирована. Фото остаются приватными и только для верификации.',
     success_title: 'Ты внутри.',
     success_sub: 'Твоя заявка у нас. Ответим за минуты в Telegram или WhatsApp.',
     success_tg: 'Открыть Telegram',
@@ -132,7 +150,18 @@ const content = {
   },
 };
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 5;
+
+const MAX_PHOTO_BYTES = 3 * 1024 * 1024; // 3MB/photo
+
+function readAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
 
 const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
   const { toast } = useToast();
@@ -145,6 +174,7 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
     hours: initialHours || '', goal: '',
     name: '', age: '', location: '', socials: '', message: '',
     email: '', contact: '',
+    photos: [null, null, null],
   });
 
   useEffect(() => {
@@ -157,7 +187,8 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
   const step2Valid = data.hours && data.goal;
   const step3Valid = data.name.trim() && data.age && data.location.trim() && data.message.trim();
   const step4Valid = /.+@.+\..+/.test(data.email) && data.contact.trim();
-  const canNext = { 1: step1Valid, 2: step2Valid, 3: step3Valid, 4: step4Valid }[step];
+  const step5Valid = (data.photos || []).filter(Boolean).length >= 3;
+  const canNext = { 1: step1Valid, 2: step2Valid, 3: step3Valid, 4: step4Valid, 5: step5Valid }[step];
 
   const onNext = () => {
     if (!canNext) { toast({ title: t.checkAll, description: '' }); return; }
@@ -166,10 +197,11 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
   const onBack = () => setStep(Math.max(1, step - 1));
 
   const onSubmit = async () => {
-    if (!step4Valid) { toast({ title: t.checkAll }); return; }
+    if (!step5Valid) { toast({ title: t.checkAll }); return; }
     setSubmitting(true);
     try {
-      await api.post('/applications', { ...data, language });
+      const payload = { ...data, photos: (data.photos || []).filter(Boolean), language };
+      await api.post('/applications', payload);
       // fetch admin contact for Instant Response buttons
       let contact = { telegram: '', whatsapp: '' };
       try {
@@ -192,8 +224,17 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
       hours: initialHours || '', goal: '',
       name: '', age: '', location: '', socials: '', message: '',
       email: '', contact: '',
+      photos: [null, null, null],
     });
   };
+
+  const setPhoto = async (idx, file) => {
+    if (!file) return;
+    if (file.size > MAX_PHOTO_BYTES) { toast({ title: 'Photo too large (max 3MB)' }); return; }
+    const url = await readAsDataURL(file);
+    setData((d) => { const p = [...(d.photos || [null, null, null])]; p[idx] = url; return { ...d, photos: p }; });
+  };
+  const removePhoto = (idx) => setData((d) => { const p = [...(d.photos || [null, null, null])]; p[idx] = null; return { ...d, photos: p }; });
 
   const progress = (step / TOTAL_STEPS) * 100;
 
@@ -335,6 +376,33 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
             </div>
           )}
 
+          {step === 5 && (
+            <div className="space-y-5" data-testid="qf-step-5">
+              <div>
+                <h3 className="text-2xl font-bold mb-1">{t.s5_title}</h3>
+                <p className="text-gray-400">{t.s5_sub}</p>
+              </div>
+              <div className="flex items-start gap-2 text-xs text-pink-300 bg-pink-500/5 border border-pink-400/25 rounded-xl p-3">
+                <Camera className="w-4 h-4 mt-0.5 shrink-0" /> <span>{t.s5_warn}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                {[t.s5_cap1, t.s5_cap2, t.s5_cap3].map((label, i) => (
+                  <PhotoSlot
+                    key={i}
+                    idx={i}
+                    label={label}
+                    take={t.s5_take}
+                    retake={t.s5_retake}
+                    value={(data.photos || [])[i]}
+                    onPick={(file) => setPhoto(i, file)}
+                    onRemove={() => removePhoto(i)}
+                  />
+                ))}
+              </div>
+              <div className="text-xs text-zinc-500 flex items-center gap-2"><Shield className="w-3.5 h-3.5 text-teal-400" /> 3 / 3 required to submit.</div>
+            </div>
+          )}
+
           <div className="flex gap-3 mt-8">
             {step > 1 && (
               <Button type="button" onClick={onBack} variant="outline" data-testid="qf-back" className="flex-1 border-zinc-700 text-zinc-200 hover:bg-zinc-900 hover:border-pink-400">
@@ -363,6 +431,53 @@ function Field({ label, children, full }) {
     <div className={full ? 'md:col-span-2' : ''}>
       <div className="text-xs uppercase tracking-widest text-zinc-400 mb-1">{label}</div>
       {children}
+    </div>
+  );
+}
+
+function PhotoSlot({ idx, label, take, retake, value, onPick, onRemove }) {
+  const inputRef = React.useRef(null);
+  return (
+    <div className="text-center" data-testid={`qf-photo-slot-${idx}`}>
+      <div className="text-[10px] uppercase tracking-widest text-zinc-500 mb-1">{label}</div>
+      <div
+        onClick={() => inputRef.current?.click()}
+        className={`relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer transition-all border ${value ? 'border-teal-400' : 'border-dashed border-zinc-700 hover:border-pink-400 bg-black/40'}`}
+      >
+        {value ? (
+          <img src={value} alt="" className="w-full h-full object-cover" />
+        ) : (
+          <div className="flex flex-col items-center justify-center h-full text-zinc-500 gap-1">
+            <Camera className="w-6 h-6" />
+            <div className="text-xs font-semibold">{take}</div>
+          </div>
+        )}
+        {value && (
+          <div className="absolute top-2 right-2">
+            <button
+              type="button"
+              data-testid={`qf-photo-remove-${idx}`}
+              onClick={(e) => { e.stopPropagation(); onRemove(); }}
+              className="w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+      </div>
+      {value ? (
+        <button type="button" data-testid={`qf-photo-retake-${idx}`} onClick={() => inputRef.current?.click()} className="mt-2 text-xs text-teal-400 hover:text-teal-300 font-semibold">{retake}</button>
+      ) : null}
+      {/* capture="user" forces front-facing camera on mobile, blocking the gallery picker */}
+      <input
+        ref={inputRef}
+        data-testid={`qf-photo-input-${idx}`}
+        type="file"
+        accept="image/*"
+        capture="user"
+        onChange={(e) => onPick(e.target.files?.[0])}
+        className="hidden"
+      />
     </div>
   );
 }
