@@ -9,7 +9,7 @@ import { api, formatApiError } from '../lib/api';
 
 const content = {
   en: {
-    eyebrow: '4-step quick application',
+    eyebrow: '5-step quick application',
     title1: 'Are you the',
     title2: 'one in 500',
     subtitle: "Most girls we accept earn their first payout within 72 hours. Let's see if you're a fit.",
@@ -71,7 +71,7 @@ const content = {
     success_reset: 'Submit another application',
   },
   es: {
-    eyebrow: 'Solicitud rápida de 4 pasos',
+    eyebrow: 'Solicitud rápida de 5 pasos',
     title1: '¿Eres la',
     title2: 'una entre 500?',
     subtitle: 'La mayoría de las chicas que aceptamos cobran su primer pago en 72h. Veamos si encajas.',
@@ -110,7 +110,7 @@ const content = {
     success_reset: 'Enviar otra solicitud',
   },
   ru: {
-    eyebrow: 'Быстрая заявка — 4 шага',
+    eyebrow: 'Быстрая заявка — 5 шагов',
     title1: 'Ты та самая',
     title2: 'одна из 500?',
     subtitle: 'Большинство девушек получают первую выплату за 72 часа. Давай проверим — твоё ли это.',
@@ -414,7 +414,7 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
                 {t.next} <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             ) : (
-              <Button type="button" onClick={onSubmit} disabled={submitting} data-testid="qf-submit" className="flex-1 bg-gradient-to-r from-pink-500 to-teal-400 text-black font-bold py-6 text-lg">
+              <Button type="button" onClick={onSubmit} disabled={submitting || !step5Valid} data-testid="qf-submit" className="flex-1 bg-gradient-to-r from-pink-500 to-teal-400 text-black font-bold py-6 text-lg disabled:opacity-50 disabled:cursor-not-allowed">
                 {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : (<><CheckCircle2 className="mr-2 w-5 h-5" /> {t.submit}</>)}
               </Button>
             )}

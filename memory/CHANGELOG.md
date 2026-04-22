@@ -1,5 +1,15 @@
 # Fluffin — Changelog
 
+## 2026-02 — Iter 4 · Photo verification + UGC testimonials + visual richness
+- **5-step QualificationFunnel** — new step 5 "Camera check" requires 3 photos captured via phone camera (`<input capture="user">` forces front camera on mobile, blocks gallery)
+- Backend `POST /api/applications` validates: age+english first, then `len(photos)>=3`, then photo format (data:image/ or https)
+- Photos stored with application doc; admin Applications tab shows 3 thumbnails per row with full data-URL on click
+- **TestimonialsSection rewritten as UGC** — phone-style POV cards (with heart counts + rotation), Instagram-style post cards (avatar + location + caption + like count + grain overlay), and "actual receipts" ticker (Apple Pay-style payout notifications with float animation)
+- **Hero community avatars** — stacked avatar row under hero CTAs ("girls from 47 countries")
+- **Avatars marquee strip** — full-width scrolling model-card strip between MicroCommitment and DualPathChoice sections (visual rhythm between sections)
+- Cosmetic: "5-step" eyebrow copy in all 3 languages; submit button visually disabled until 3 photos attached
+- Tested: **100% backend (38/38 pytest)** + **100% frontend** pass (iteration_4)
+
 ## 2026-02 — Iter 3 · Applications backend + remaining conversion levers
 - Public `POST /api/applications` — persists QualificationFunnel submissions with 18+/English server-side validation
 - Admin endpoints: `GET /api/admin/applications[?status]`, `PATCH /api/admin/applications/{id}` (new/approved/rejected), `DELETE /api/admin/applications/{id}` — all JWT-guarded
