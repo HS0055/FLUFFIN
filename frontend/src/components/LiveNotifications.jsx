@@ -44,11 +44,12 @@ const LiveNotifications = ({ language = 'en' }) => {
     let mounted = true;
     const tick = () => {
       if (!mounted) return;
+      // Hide if any modal/dialog is active (video modal, POV modal, etc.)
+      if (document.querySelector('[role="dialog"], [data-testid="video-modal"], [data-testid="pov-video-modal"]')) return;
       setVisible(pool[idx % pool.length]);
       setIdx((n) => n + 1);
       setTimeout(() => mounted && setVisible(null), 4500);
     };
-    // first appearance after 4s
     const first = setTimeout(tick, 4000);
     const iv = setInterval(tick, 9000);
     return () => { mounted = false; clearTimeout(first); clearInterval(iv); };

@@ -110,7 +110,7 @@ const Home = () => {
             <Button data-testid="hero-cta-primary" onClick={scrollToForm} size="lg" className="bg-white text-black font-bold px-8 py-6 text-lg hover:bg-zinc-100 hover:scale-105 transition-all shadow-[0_10px_40px_rgba(255,255,255,0.25)]">
               {t.hero.cta1}
             </Button>
-            <VideoModalButton language={language} videoURL={videoURL} />
+            <VideoModalButton language={language} videoURL={videoURL} onApply={scrollToForm} />
           </div>
 
           <div style={{ animation: 'reveal-up 1.1s ease-out both', animationDelay: '.45s' }}>

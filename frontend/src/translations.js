@@ -349,9 +349,10 @@ export const translations = {
   }
 };
 
-// Video URLs for each language (placeholder - user will add actual URLs)
+// Video URLs for each language. Leave blank to show the "coming soon" placeholder.
+// Use direct MP4/WebM URLs (NOT YouTube) — YouTube links won't play in a <video> tag.
 export const videoURLs = {
-  en: 'https://www.youtube.com/watch?v=9GtGnzv4aLw', // English video URL
-  es: '', // Spanish video URL
-  ru: ''  // Russian video URL
+  en: '',
+  es: '',
+  ru: ''
 };
