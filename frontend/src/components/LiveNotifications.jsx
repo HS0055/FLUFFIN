@@ -39,12 +39,20 @@ const LiveNotifications = ({ language = 'en' }) => {
   const pool = POOL[language] || POOL.en;
   const [visible, setVisible] = useState(null);
   const [idx, setIdx] = useState(0);
+  const [allowed, setAllowed] = useState(true);
+
+  // Hide once we scroll past ~560px — the StickyExitCta takes over as the urgency element.
+  useEffect(() => {
+    const onScroll = () => setAllowed(window.scrollY < 560);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
     const tick = () => {
       if (!mounted) return;
-      // Hide if any modal/dialog is active (video modal, POV modal, etc.)
       if (document.querySelector('[role="dialog"], [data-testid="video-modal"], [data-testid="pov-video-modal"]')) return;
       setVisible(pool[idx % pool.length]);
       setIdx((n) => n + 1);
@@ -55,19 +63,19 @@ const LiveNotifications = ({ language = 'en' }) => {
     return () => { mounted = false; clearTimeout(first); clearInterval(iv); };
   }, [idx, pool]);
 
-  if (!visible) return null;
+  if (!visible || !allowed) return null;
 
   return (
     <div
       data-testid="live-notification"
-      className="fixed left-4 bottom-4 z-30 hidden sm:flex items-center gap-3 px-4 py-3 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-pink-500/25 shadow-2xl max-w-xs animate-[slide-in_.35s_ease-out]"
+      className="fixed left-4 bottom-4 z-30 hidden sm:flex items-center gap-3 pl-3 pr-4 py-2.5 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-pink-500/25 shadow-2xl max-w-[280px]"
       style={{ animation: 'slide-in .35s ease-out' }}
     >
-      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-pink-500 to-teal-400 flex items-center justify-center text-black">
+      <div className="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-pink-500 to-teal-400 flex items-center justify-center text-black">
         <Icon type={visible.icon} />
       </div>
-      <div className="text-sm">
-        <div className="font-semibold leading-tight">{visible.text}</div>
+      <div className="text-sm min-w-0 flex-1">
+        <div className="font-semibold leading-tight truncate">{visible.text}</div>
         <div className="text-[11px] text-zinc-500 mt-0.5">{visible.time}</div>
       </div>
     </div>
