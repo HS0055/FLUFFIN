@@ -9,7 +9,7 @@ import { api, formatApiError } from '../lib/api';
 
 const content = {
   en: {
-    eyebrow: '5-step quick application',
+    eyebrow: '4-step quick application',
     title1: 'Are you the',
     title2: 'one in 500',
     subtitle: "Most girls we accept earn their first payout within 72 hours. Let's see if you're a fit.",
@@ -20,7 +20,7 @@ const content = {
     submit: 'Claim my spot',
     submittingSuccess: 'You\'re in. We\'ll DM you within minutes on Telegram/WhatsApp.',
     checkAll: 'Please confirm all required points to continue',
-    steps: ['The basics', 'Your lifestyle', 'About you', 'Contact', 'Camera verify'],
+    steps: ['The basics', 'Your lifestyle', 'About you + contact', 'Camera verify'],
 
     s1_title: 'The non-negotiables',
     s1_sub: 'These keep our community safe and premium. Tick what\'s true for you.',
@@ -71,7 +71,7 @@ const content = {
     success_reset: 'Submit another application',
   },
   es: {
-    eyebrow: 'Solicitud rápida de 5 pasos',
+    eyebrow: 'Solicitud rápida de 4 pasos',
     title1: '¿Eres la',
     title2: 'una entre 500?',
     subtitle: 'La mayoría de las chicas que aceptamos cobran su primer pago en 72h. Veamos si encajas.',
@@ -110,7 +110,7 @@ const content = {
     success_reset: 'Enviar otra solicitud',
   },
   ru: {
-    eyebrow: 'Быстрая заявка — 5 шагов',
+    eyebrow: 'Быстрая заявка — 4 шага',
     title1: 'Ты та самая',
     title2: 'одна из 500?',
     subtitle: 'Большинство девушек получают первую выплату за 72 часа. Давай проверим — твоё ли это.',
@@ -150,7 +150,7 @@ const content = {
   },
 };
 
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 4;
 
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024; // 3MB/photo
 
@@ -185,10 +185,9 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
 
   const step1Valid = data.age_confirm && data.english_confirm && data.webcam_confirm && data.onlyfans_confirm && data.brand_confirm;
   const step2Valid = data.hours && data.goal;
-  const step3Valid = data.name.trim() && data.age && data.location.trim() && data.message.trim();
-  const step4Valid = /.+@.+\..+/.test(data.email) && data.contact.trim();
-  const step5Valid = (data.photos || []).filter(Boolean).length >= 3;
-  const canNext = { 1: step1Valid, 2: step2Valid, 3: step3Valid, 4: step4Valid, 5: step5Valid }[step];
+  const step3Valid = data.name.trim() && data.age && data.location.trim() && data.message.trim() && /.+@.+\..+/.test(data.email) && data.contact.trim();
+  const step4Valid = (data.photos || []).filter(Boolean).length >= 3;
+  const canNext = { 1: step1Valid, 2: step2Valid, 3: step3Valid, 4: step4Valid }[step];
 
   const onNext = () => {
     if (!canNext) { toast({ title: t.checkAll, description: '' }); return; }
@@ -197,7 +196,7 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
   const onBack = () => setStep(Math.max(1, step - 1));
 
   const onSubmit = async () => {
-    if (!step5Valid) { toast({ title: t.checkAll }); return; }
+    if (!step4Valid) { toast({ title: t.checkAll }); return; }
     setSubmitting(true);
     try {
       const payload = { ...data, photos: (data.photos || []).filter(Boolean), language };
@@ -351,33 +350,23 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
             <div className="space-y-4" data-testid="qf-step-3">
               <div>
                 <h3 className="text-2xl font-bold mb-1">{t.s3_title}</h3>
+                <p className="text-gray-400">{t.s4_sub}</p>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label={t.s3_name}><Input data-testid="qf-name" value={data.name} onChange={(e) => set('name', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
                 <Field label={t.s3_age}><Input data-testid="qf-age" type="number" min={18} value={data.age} onChange={(e) => set('age', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
                 <Field label={t.s3_location} full><Input data-testid="qf-location" value={data.location} onChange={(e) => set('location', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
-                <Field label={t.s3_socials} full><Input data-testid="qf-socials" value={data.socials} onChange={(e) => set('socials', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
-                <Field label={t.s3_message} full><Textarea data-testid="qf-message" rows={3} value={data.message} onChange={(e) => set('message', e.target.value)} placeholder={t.s3_messagePh} className="bg-black/50 border-zinc-800 text-white" /></Field>
-              </div>
-            </div>
-          )}
-
-          {step === 4 && (
-            <div className="space-y-4" data-testid="qf-step-4">
-              <div>
-                <h3 className="text-2xl font-bold mb-1">{t.s4_title}</h3>
-                <p className="text-gray-400">{t.s4_sub}</p>
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
                 <Field label={t.s4_email}><Input data-testid="qf-email" type="email" value={data.email} onChange={(e) => set('email', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
                 <Field label={t.s4_contact}><Input data-testid="qf-contact" value={data.contact} onChange={(e) => set('contact', e.target.value)} placeholder="@yourname / +1..." className="bg-black/50 border-zinc-800 text-white" /></Field>
+                <Field label={t.s3_socials} full><Input data-testid="qf-socials" value={data.socials} onChange={(e) => set('socials', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
+                <Field label={t.s3_message} full><Textarea data-testid="qf-message" rows={3} value={data.message} onChange={(e) => set('message', e.target.value)} placeholder={t.s3_messagePh} className="bg-black/50 border-zinc-800 text-white" /></Field>
               </div>
               <div className="flex items-center gap-2 text-xs text-zinc-400 mt-2"><Zap className="w-4 h-4 text-teal-400" /> {t.s4_note}</div>
             </div>
           )}
 
-          {step === 5 && (
-            <div className="space-y-5" data-testid="qf-step-5">
+          {step === 4 && (
+            <div className="space-y-5" data-testid="qf-step-4">
               <div>
                 <h3 className="text-2xl font-bold mb-1">{t.s5_title}</h3>
                 <p className="text-gray-400">{t.s5_sub}</p>
@@ -414,7 +403,7 @@ const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
                 {t.next} <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             ) : (
-              <Button type="button" onClick={onSubmit} disabled={submitting || !step5Valid} data-testid="qf-submit" className="flex-1 bg-gradient-to-r from-pink-500 to-teal-400 text-black font-bold py-6 text-lg disabled:opacity-50 disabled:cursor-not-allowed">
+              <Button type="button" onClick={onSubmit} disabled={submitting || !step4Valid} data-testid="qf-submit" className="flex-1 bg-gradient-to-r from-pink-500 to-teal-400 text-black font-bold py-6 text-lg disabled:opacity-50 disabled:cursor-not-allowed">
                 {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : (<><CheckCircle2 className="mr-2 w-5 h-5" /> {t.submit}</>)}
               </Button>
             )}

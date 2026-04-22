@@ -7,12 +7,12 @@ export const translations = {
       applyNow: 'Apply Now'
     },
     hero: {
-      title1: 'Join the',
-      title2: 'Fluffiest',
-      title3: 'Agency in the Game',
-      subtitle: 'We help content creators maximize their earnings and grow their brand with expert management and 24/7 support.',
-      cta1: 'Start Earning More',
-      cta2: 'Learn More'
+      title1: 'Try it for',
+      title2: '7 days.',
+      title3: 'Cancel anytime.',
+      subtitle: 'No experience needed. Stay anonymous. Keep 85% of what you make — starting tonight.',
+      cta1: 'Start my 7 days',
+      cta2: 'Watch 60-sec explainer'
     },
     stats: {
       models: 'Active Models',
@@ -123,12 +123,12 @@ export const translations = {
       applyNow: 'Aplicar Ahora'
     },
     hero: {
-      title1: 'Únete a la',
-      title2: 'Mejor',
-      title3: 'Agencia del Juego',
-      subtitle: 'Ayudamos a los creadores de contenido a maximizar sus ganancias y hacer crecer su marca con gestión experta y soporte 24/7.',
-      cta1: 'Gana Más',
-      cta2: 'Conoce Más'
+      title1: 'Pruébalo',
+      title2: '7 días.',
+      title3: 'Cancela cuando quieras.',
+      subtitle: 'Sin experiencia. Anónima. Te quedas con el 85% — desde esta noche.',
+      cta1: 'Empezar mis 7 días',
+      cta2: 'Ver explicación 60s'
     },
     stats: {
       models: 'Modelos Activos',
@@ -239,12 +239,12 @@ export const translations = {
       applyNow: 'Подать заявку'
     },
     hero: {
-      title1: 'Присоединяйся к',
-      title2: 'Лучшему',
-      title3: 'Агентству в Игре',
-      subtitle: 'Мы помогаем создателям контента максимизировать доходы и развивать их бренд с экспертным управлением и поддержкой 24/7.',
-      cta1: 'Зарабатывай больше',
-      cta2: 'Узнать больше'
+      title1: 'Попробуй',
+      title2: '7 дней.',
+      title3: 'Отмена в любое время.',
+      subtitle: 'Без опыта. Анонимно. Ты забираешь 85% — уже сегодня.',
+      cta1: 'Начать 7 дней',
+      cta2: 'Смотреть 60 сек'
     },
     stats: {
       models: 'Активных моделей',

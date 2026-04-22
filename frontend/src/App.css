@@ -21,6 +21,16 @@
   50%      { transform: translateY(-6px); }
 }
 
+@keyframes slide-in {
+  0%   { transform: translateX(-20px); opacity: 0; }
+  100% { transform: translateX(0);     opacity: 1; }
+}
+
+@keyframes reveal-up {
+  0%   { transform: translateY(24px); opacity: 0; }
+  100% { transform: translateY(0);     opacity: 1; }
+}
+
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;

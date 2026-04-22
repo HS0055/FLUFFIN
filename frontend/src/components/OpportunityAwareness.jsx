@@ -6,12 +6,12 @@ import { Button } from './ui/button';
 const OpportunityAwareness = ({ language, scrollToForm }) => {
   const content = {
     en: {
-      badge: '💎 THE FULL OPPORTUNITY',
-      title: 'This Is NOT Just Webcam',
-      title2: 'This Is NOT Just OnlyFans',
-      subtitle: 'This Is Building A LUXURY LIFESTYLE BRAND',
-      intro: 'Most agencies limit you to one platform. We build your EMPIRE across multiple revenue streams.',
-      comfort: 'We NEVER ask you to do anything you are uncomfortable with. Your boundaries = Our respect.',
+      badge: 'THE FULL OPPORTUNITY',
+      title: 'This is not just webcam',
+      title2: 'This is not just OnlyFans',
+      subtitle: 'This is building a luxury lifestyle brand',
+      intro: 'Most agencies limit you to one platform. We build your empire across multiple revenue streams.',
+      comfort: 'We never ask you to do anything you are uncomfortable with. Your boundaries — our respect.',
       streams: 'Your Revenue Streams',
       freedom: 'Your Freedom Awaits',
       freedomText: 'Work from ANYWHERE. Bali. Paris. Your bedroom. The beach. YOU decide.',
@@ -24,12 +24,12 @@ const OpportunityAwareness = ({ language, scrollToForm }) => {
       cta: 'I Want This Freedom'
     },
     es: {
-      badge: '💎 LA OPORTUNIDAD COMPLETA',
-      title: 'Esto NO Es Solo Webcam',
-      title2: 'Esto NO Es Solo OnlyFans',
-      subtitle: 'Es Construir Una MARCA DE ESTILO DE VIDA DE LUJO',
-      intro: 'La mayoría de agencias te limitan a una plataforma. Construimos tu IMPERIO en múltiples fuentes de ingresos.',
-      comfort: 'NUNCA te pedimos que hagas algo con lo que no te sientes cómoda. Tus límites = Nuestro respeto.',
+      badge: 'LA OPORTUNIDAD COMPLETA',
+      title: 'No es solo webcam',
+      title2: 'No es solo OnlyFans',
+      subtitle: 'Es construir una marca de lujo',
+      intro: 'La mayoría de agencias te limitan a una plataforma. Construimos tu imperio en múltiples fuentes de ingresos.',
+      comfort: 'Nunca te pedimos algo con lo que no te sientes cómoda. Tus límites — nuestro respeto.',
       streams: 'Tus Fuentes de Ingresos',
       freedom: 'Tu Libertad Te Espera',
       freedomText: 'Trabaja desde CUALQUIER LUGAR. Bali. París. Tu habitación. La playa. TÚ decides.',
@@ -42,12 +42,12 @@ const OpportunityAwareness = ({ language, scrollToForm }) => {
       cta: 'Quiero Esta Libertad'
     },
     ru: {
-      badge: '💎 ПОЛНАЯ ВОЗМОЖНОСТЬ',
-      title: 'Это НЕ Только Вебкам',
-      title2: 'Это НЕ Только OnlyFans',
-      subtitle: 'Это Построение БРЕНДА РОСКОШНОГО ОБРАЗА ЖИЗНИ',
-      intro: 'Большинство агентств ограничивают тебя одной платформой. Мы строим твою ИМПЕРИЮ на множестве источников дохода.',
-      comfort: 'Мы НИКОГДА не просим тебя делать то, с чем тебе некомфортно. Твои границы = Наше уважение.',
+      badge: 'ПОЛНАЯ ВОЗМОЖНОСТЬ',
+      title: 'Это не просто вебкам',
+      title2: 'Это не просто OnlyFans',
+      subtitle: 'Это бренд роскошного образа жизни',
+      intro: 'Большинство агентств ограничивают тебя одной платформой. Мы строим твою империю на множестве источников дохода.',
+      comfort: 'Мы никогда не просим делать то, с чем тебе некомфортно. Твои границы — наше уважение.',
       streams: 'Твои Источники Дохода',
       freedom: 'Твоя Свобода Ждет',
       freedomText: 'Работай ОТКУДА УГОДНО. Бали. Париж. Твоя спальня. Пляж. ТЫ решаешь.',
@@ -71,22 +71,22 @@ const OpportunityAwareness = ({ language, scrollToForm }) => {
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-block mb-6 px-8 py-3 bg-gradient-to-r from-pink-500/20 to-teal-500/20 rounded-full border-2 border-teal-400 animate-pulse">
-            <span className="text-teal-400 font-bold text-lg">{t.badge}</span>
+          <div className="inline-block mb-5 px-4 py-1.5 rounded-full border border-teal-400/40 bg-teal-500/10">
+            <span className="text-teal-300 font-bold text-xs uppercase tracking-[0.25em]">{t.badge}</span>
           </div>
-          <h2 className="text-5xl md:text-6xl font-bold mb-4 leading-tight">
+          <h2 className="text-4xl md:text-5xl font-bold mb-3 leading-tight">
             {t.title}<br />
             <span className="text-pink-400">{t.title2}</span>
           </h2>
-          <p className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-teal-400 to-pink-400 mb-6">
+          <p className="text-2xl md:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-teal-400 to-pink-400 mb-5">
             {t.subtitle}
           </p>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
+          <p className="text-lg text-gray-300 max-w-3xl mx-auto mb-8">
             {t.intro}
           </p>
-          <div className="p-6 bg-gradient-to-r from-teal-500/20 to-pink-500/20 rounded-2xl border-2 border-teal-400 max-w-3xl mx-auto">
-            <p className="text-lg font-semibold text-teal-400">
-              ⚡ {t.comfort}
+          <div className="px-5 py-3 rounded-2xl border border-teal-400/30 bg-teal-500/5 max-w-2xl mx-auto">
+            <p className="text-sm md:text-base text-teal-300">
+              {t.comfort}
             </p>
           </div>
         </div>

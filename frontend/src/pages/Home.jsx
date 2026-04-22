@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, DollarSign, Users, Shield, Clock, ChevronDown, Globe } from 'lucide-react';
+import { ChevronDown, Globe } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
@@ -12,42 +12,59 @@ import TestimonialsSection from '../components/TestimonialsSection';
 import QualificationFunnel from '../components/QualificationFunnel';
 import StickyExitCta from '../components/StickyExitCta';
 import CommunityAvatars, { AvatarsMarquee } from '../components/CommunityAvatars';
+import LiveNotifications from '../components/LiveNotifications';
+import PressBar from '../components/PressBar';
+import HowItWorks from '../components/HowItWorks';
+import HeaderCountdown from '../components/HeaderCountdown';
+import VideoModalButton from '../components/VideoModalButton';
+import CountUp from '../components/CountUp';
+import FinalCta from '../components/FinalCta';
 
 const languageNames = { en: 'English', es: 'Español', ru: 'Русский' };
 
+const HERO_BG = 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1600&auto=format&fit=crop&q=70';
+
+const statsCopy = {
+  en: { payout: 'First payout' },
+  es: { payout: 'Primer pago' },
+  ru: { payout: 'Первая выплата' },
+};
+
 const Home = () => {
   const [language, setLanguage] = useState('en');
-  const [chosenPath, setChosenPath] = useState(''); // '' | 'part' | 'full'
+  const [chosenPath, setChosenPath] = useState('');
   const t = translations[language];
   const videoURL = videoURLs[language];
+  const sc = statsCopy[language] || statsCopy.en;
 
   const scrollToForm = () => {
     document.getElementById('apply-form')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handlePathPick = (val) => {
-    // 'part' -> QF hours 'part', 'full' -> QF hours 'full'
     setChosenPath(val);
     setTimeout(scrollToForm, 120);
   };
 
   return (
     <div className="min-h-screen bg-black text-white">
+      {/* Sticky countdown above header */}
+      <HeaderCountdown language={language} />
+
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-lg border-b border-pink-500/20">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <header className="sticky top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-lg border-b border-pink-500/20">
+        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img
               src="https://customer-assets.emergentagent.com/job_7b364799-4374-40e3-a132-d5d641b702d0/artifacts/3bdxcw4u_Untitled%20design%20%2833%29.png"
               alt="Fluffin Logo"
-              className="h-12 w-auto"
+              className="h-10 w-auto"
             />
           </div>
-          <nav className="hidden md:flex items-center gap-8">
-            <a href="#about" className="text-gray-300 hover:text-teal-400 transition-colors duration-300">{t.nav.about}</a>
-            <a href="#benefits" className="text-gray-300 hover:text-teal-400 transition-colors duration-300">{t.nav.benefits}</a>
-            <a href="#faq" className="text-gray-300 hover:text-teal-400 transition-colors duration-300">{t.nav.faq}</a>
-
+          <nav className="hidden md:flex items-center gap-6">
+            <a href="#how" className="text-sm text-gray-300 hover:text-teal-400 transition-colors">How it works</a>
+            <a href="#benefits" className="text-sm text-gray-300 hover:text-teal-400 transition-colors">{t.nav.benefits}</a>
+            <a href="#faq" className="text-sm text-gray-300 hover:text-teal-400 transition-colors">{t.nav.faq}</a>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button data-testid="lang-switcher" variant="ghost" size="sm" className="text-gray-300 hover:text-teal-400 hover:bg-teal-500/10">
@@ -56,166 +73,117 @@ const Home = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="bg-black border-pink-500/20">
-                <DropdownMenuItem data-testid="lang-en" onClick={() => setLanguage('en')} className="text-gray-300 hover:text-teal-400 hover:bg-teal-500/10 cursor-pointer">English</DropdownMenuItem>
-                <DropdownMenuItem data-testid="lang-es" onClick={() => setLanguage('es')} className="text-gray-300 hover:text-teal-400 hover:bg-teal-500/10 cursor-pointer">Español</DropdownMenuItem>
-                <DropdownMenuItem data-testid="lang-ru" onClick={() => setLanguage('ru')} className="text-gray-300 hover:text-teal-400 hover:bg-teal-500/10 cursor-pointer">Русский</DropdownMenuItem>
+                <DropdownMenuItem data-testid="lang-en" onClick={() => setLanguage('en')} className="text-gray-300 hover:text-teal-400 cursor-pointer">English</DropdownMenuItem>
+                <DropdownMenuItem data-testid="lang-es" onClick={() => setLanguage('es')} className="text-gray-300 hover:text-teal-400 cursor-pointer">Español</DropdownMenuItem>
+                <DropdownMenuItem data-testid="lang-ru" onClick={() => setLanguage('ru')} className="text-gray-300 hover:text-teal-400 cursor-pointer">Русский</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-
-            <Button data-testid="header-apply-btn" onClick={scrollToForm} className="bg-teal-500 hover:bg-teal-400 text-black font-semibold px-6 transition-all duration-300 hover:scale-105">
+            <Button data-testid="header-apply-btn" onClick={scrollToForm} className="bg-teal-500 hover:bg-teal-400 text-black font-semibold px-5 h-9 text-sm">
               {t.nav.applyNow}
             </Button>
           </nav>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative pt-32 pb-20 px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-pink-500/10 via-transparent to-transparent"></div>
-        <div className="max-w-6xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-5 rounded-full bg-teal-500/10 border border-teal-400/30 text-teal-300 text-xs font-bold uppercase tracking-widest">
+      {/* Hero — image backdrop + bold headline */}
+      <section className="relative min-h-[92vh] flex items-center overflow-hidden pt-10 pb-20">
+        <img src={HERO_BG} alt="" className="absolute inset-0 w-full h-full object-cover opacity-[0.35]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/80 to-black" />
+        <div className="absolute inset-0 bg-[radial-gradient(700px_400px_at_20%_20%,rgba(236,72,153,0.15),transparent),radial-gradient(600px_400px_at_80%_70%,rgba(20,184,166,0.12),transparent)]" />
+        <div className="relative z-10 max-w-6xl mx-auto px-6 text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full bg-teal-500/10 border border-teal-400/30 text-teal-300 text-xs font-bold uppercase tracking-[0.25em]">
             <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
             {language === 'es' ? '4,287 chicas trabajando esta noche' : language === 'ru' ? '4 287 девушек работают сегодня' : '4,287 girls earning tonight'}
           </div>
-          <div className="mb-8 animate-float">
-            <img
-              src="https://customer-assets.emergentagent.com/job_7b364799-4374-40e3-a132-d5d641b702d0/artifacts/3bdxcw4u_Untitled%20design%20%2833%29.png"
-              alt="Fluffin"
-              className="h-48 w-auto mx-auto drop-shadow-2xl"
-            />
-          </div>
-          <h1 className="text-6xl md:text-7xl font-bold mb-6 leading-tight">
-            {t.hero.title1} <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-teal-400">{t.hero.title2}</span><br />{t.hero.title3}
+
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-[0.95] tracking-tight mb-6" style={{ animation: 'reveal-up .8s ease-out both' }}>
+            {t.hero.title1} <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-pink-400 to-teal-300">{t.hero.title2}</span>
+            <br />
+            <span className="text-zinc-400 text-3xl md:text-5xl lg:text-6xl">{t.hero.title3}</span>
           </h1>
-          <p className="text-xl md:text-2xl text-gray-300 mb-10 max-w-3xl mx-auto">{t.hero.subtitle}</p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button data-testid="hero-cta-primary" onClick={scrollToForm} size="lg" className="bg-teal-500 hover:bg-teal-400 text-black font-bold px-8 py-6 text-lg transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-teal-500/50">
+
+          <p className="text-lg md:text-xl text-gray-300 mb-10 max-w-2xl mx-auto" style={{ animation: 'reveal-up .9s ease-out both', animationDelay: '.15s' }}>
+            {t.hero.subtitle}
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center" style={{ animation: 'reveal-up 1s ease-out both', animationDelay: '.3s' }}>
+            <Button data-testid="hero-cta-primary" onClick={scrollToForm} size="lg" className="bg-white text-black font-bold px-8 py-6 text-lg hover:bg-zinc-100 hover:scale-105 transition-all shadow-[0_10px_40px_rgba(255,255,255,0.25)]">
               {t.hero.cta1}
             </Button>
-            <Button data-testid="hero-cta-secondary" size="lg" variant="outline" className="border-2 border-pink-400 text-pink-400 hover:bg-pink-400 hover:text-black px-8 py-6 text-lg transition-all duration-300 hover:scale-105">
-              {t.hero.cta2}
-            </Button>
+            <VideoModalButton language={language} videoURL={videoURL} />
           </div>
-          <CommunityAvatars language={language} />
-          <div className="mt-16 flex justify-center">
-            <ChevronDown className="w-8 h-8 text-teal-400 animate-bounce" />
+
+          <div style={{ animation: 'reveal-up 1.1s ease-out both', animationDelay: '.45s' }}>
+            <CommunityAvatars language={language} />
+          </div>
+
+          <div className="mt-14 flex justify-center">
+            <ChevronDown className="w-6 h-6 text-zinc-500 animate-bounce" />
           </div>
         </div>
       </section>
 
-      {/* Micro-commitment (3 yes-clicks) */}
+      {/* Press / credibility bar */}
+      <PressBar language={language} />
+
+      {/* Micro-commitment */}
       <MicroCommitment language={language} scrollToForm={scrollToForm} />
 
-      {/* Community avatars marquee — visual break */}
+      {/* Community avatars marquee */}
       <AvatarsMarquee />
 
       {/* Dual path choice */}
       <DualPathChoice language={language} onChoose={handlePathPick} />
 
-      {/* Stats */}
-      <section className="py-16 px-6 bg-gradient-to-r from-pink-500/5 to-teal-500/5">
+      {/* Stats — animated count-up */}
+      <section className="py-16 px-6 bg-gradient-to-r from-pink-500/5 to-teal-500/5 border-y border-zinc-900/60">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-          <div className="text-center"><div className="text-4xl md:text-5xl font-bold text-teal-400 mb-2">500+</div><div className="text-gray-400">{t.stats.models}</div></div>
-          <div className="text-center"><div className="text-4xl md:text-5xl font-bold text-pink-400 mb-2">$5M+</div><div className="text-gray-400">{t.stats.earned}</div></div>
-          <div className="text-center"><div className="text-4xl md:text-5xl font-bold text-teal-400 mb-2">72h</div><div className="text-gray-400">{language === 'es' ? 'Primer cobro' : language === 'ru' ? 'Первая выплата' : 'First payout'}</div></div>
-          <div className="text-center"><div className="text-4xl md:text-5xl font-bold text-pink-400 mb-2">85%</div><div className="text-gray-400">{t.stats.revenue}</div></div>
+          <div className="text-center">
+            <div className="text-4xl md:text-5xl font-extrabold text-teal-400 mb-2 tabular-nums"><CountUp value={500} suffix="+" /></div>
+            <div className="text-xs uppercase tracking-widest text-zinc-400">{t.stats.models}</div>
+          </div>
+          <div className="text-center">
+            <div className="text-4xl md:text-5xl font-extrabold text-pink-400 mb-2 tabular-nums">$<CountUp value={5} suffix="M+" /></div>
+            <div className="text-xs uppercase tracking-widest text-zinc-400">{t.stats.earned}</div>
+          </div>
+          <div className="text-center">
+            <div className="text-4xl md:text-5xl font-extrabold text-teal-400 mb-2 tabular-nums"><CountUp value={72} suffix="h" /></div>
+            <div className="text-xs uppercase tracking-widest text-zinc-400">{sc.payout}</div>
+          </div>
+          <div className="text-center">
+            <div className="text-4xl md:text-5xl font-extrabold text-pink-400 mb-2 tabular-nums"><CountUp value={85} suffix="%" /></div>
+            <div className="text-xs uppercase tracking-widest text-zinc-400">{t.stats.revenue}</div>
+          </div>
         </div>
       </section>
 
-      {/* About */}
-      <section id="about" className="py-24 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-5xl font-bold mb-4">{t.about.title1} <span className="text-pink-400">{t.about.title2}</span>?</h2>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">{t.about.subtitle}</p>
-          </div>
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              <div className="flex gap-4 items-start group hover:translate-x-2 transition-transform duration-300">
-                <div className="p-3 bg-teal-500/20 rounded-lg group-hover:bg-teal-500/30 transition-colors"><Sparkles className="w-6 h-6 text-teal-400" /></div>
-                <div><h3 className="text-xl font-semibold mb-2">{t.about.management.title}</h3><p className="text-gray-400">{t.about.management.desc}</p></div>
-              </div>
-              <div className="flex gap-4 items-start group hover:translate-x-2 transition-transform duration-300">
-                <div className="p-3 bg-pink-500/20 rounded-lg group-hover:bg-pink-500/30 transition-colors"><DollarSign className="w-6 h-6 text-pink-400" /></div>
-                <div><h3 className="text-xl font-semibold mb-2">{t.about.earnings.title}</h3><p className="text-gray-400">{t.about.earnings.desc}</p></div>
-              </div>
-              <div className="flex gap-4 items-start group hover:translate-x-2 transition-transform duration-300">
-                <div className="p-3 bg-teal-500/20 rounded-lg group-hover:bg-teal-500/30 transition-colors"><Shield className="w-6 h-6 text-teal-400" /></div>
-                <div><h3 className="text-xl font-semibold mb-2">{t.about.safety.title}</h3><p className="text-gray-400">{t.about.safety.desc}</p></div>
-              </div>
-            </div>
-            <div className="relative">
-              <div className="aspect-video bg-gradient-to-br from-pink-500/20 to-teal-500/20 rounded-3xl backdrop-blur-xl border border-pink-500/20 p-8 flex items-center justify-center overflow-hidden">
-                {videoURL ? (
-                  <video key={language} className="w-full h-full object-cover rounded-2xl" controls poster="">
-                    <source src={videoURL} type="video/mp4" />
-                    Your browser does not support the video tag.
-                  </video>
-                ) : (
-                  <div className="text-center">
-                    <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-teal-500/30 to-pink-500/30 rounded-2xl flex items-center justify-center">
-                      <div className="w-0 h-0 border-l-[16px] border-l-teal-400 border-t-[10px] border-t-transparent border-b-[10px] border-b-transparent ml-1"></div>
-                    </div>
-                    <p className="text-2xl font-semibold mb-2">{t.about.videoTitle}</p>
-                    <p className="text-gray-400 mb-4">{t.about.videoSubtitle}</p>
-                    <p className="text-sm text-gray-500 italic">{t.about.videoPlaceholder}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* How it works — 4-step timeline */}
+      <section id="how">
+        <HowItWorks language={language} scrollToForm={scrollToForm} />
       </section>
 
       {/* Opportunity awareness */}
       <OpportunityAwareness language={language} scrollToForm={scrollToForm} />
 
-      {/* Conversion funnel (educational) */}
+      {/* Conversion funnel */}
       <ConversionFunnel t={t} scrollToForm={scrollToForm} language={language} />
 
-      {/* Testimonials / earnings proof */}
+      {/* UGC testimonials */}
       <TestimonialsSection language={language} />
 
-      {/* Benefits */}
-      <section id="benefits" className="py-24 px-6 bg-gradient-to-b from-transparent via-pink-500/5 to-transparent">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-5xl font-bold mb-4">{t.benefits.title1} <span className="text-teal-400">{t.benefits.title2}</span>?</h2>
-            <p className="text-xl text-gray-300">{t.benefits.subtitle}</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="bg-gradient-to-br from-pink-500/10 to-transparent backdrop-blur-lg rounded-2xl p-8 border border-pink-500/20 hover:border-pink-500/40 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-pink-500/20">
-              <Clock className="w-12 h-12 text-pink-400 mb-4" />
-              <h3 className="text-2xl font-bold mb-3">{t.benefits.support.title}</h3>
-              <p className="text-gray-400">{t.benefits.support.desc}</p>
-            </div>
-            <div className="bg-gradient-to-br from-teal-500/10 to-transparent backdrop-blur-lg rounded-2xl p-8 border border-teal-500/20 hover:border-teal-500/40 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-teal-500/20">
-              <Users className="w-12 h-12 text-teal-400 mb-4" />
-              <h3 className="text-2xl font-bold mb-3">{t.benefits.community.title}</h3>
-              <p className="text-gray-400">{t.benefits.community.desc}</p>
-            </div>
-            <div className="bg-gradient-to-br from-pink-500/10 to-transparent backdrop-blur-lg rounded-2xl p-8 border border-pink-500/20 hover:border-pink-500/40 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-pink-500/20">
-              <Sparkles className="w-12 h-12 text-pink-400 mb-4" />
-              <h3 className="text-2xl font-bold mb-3">{t.benefits.growth.title}</h3>
-              <p className="text-gray-400">{t.benefits.growth.desc}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Qualification funnel (THE form — uses id="apply-form") */}
+      {/* Qualification funnel (the form) */}
       <QualificationFunnel language={language} initialHours={chosenPath} />
 
       {/* FAQ */}
       <section id="faq" className="py-24 px-6 bg-gradient-to-b from-transparent via-teal-500/5 to-transparent">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-5xl font-bold mb-4">{t.faq.title1} <span className="text-pink-400">{t.faq.title2}</span></h2>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">{t.faq.title1} <span className="text-pink-400">{t.faq.title2}</span></h2>
           </div>
-          <Accordion type="single" collapsible className="space-y-4">
+          <Accordion type="single" collapsible className="space-y-3">
             {['q1', 'q2', 'q3', 'q4', 'q5'].map((k, i) => (
-              <AccordionItem key={k} value={`item-${i + 1}`} className={`backdrop-blur-lg rounded-xl px-6 ${i % 2 === 0 ? 'bg-gradient-to-r from-pink-500/5 to-teal-500/5 border border-pink-500/20' : 'bg-gradient-to-r from-teal-500/5 to-pink-500/5 border border-teal-500/20'}`}>
-                <AccordionTrigger className="text-lg font-semibold hover:text-teal-400 transition-colors">{t.faq[k].question}</AccordionTrigger>
+              <AccordionItem key={k} value={`item-${i + 1}`} className="bg-zinc-950/50 backdrop-blur-lg rounded-2xl border border-zinc-800 px-5 data-[state=open]:border-pink-500/40 transition-colors">
+                <AccordionTrigger className="text-base md:text-lg font-semibold hover:text-teal-400 transition-colors">{t.faq[k].question}</AccordionTrigger>
                 <AccordionContent className="text-gray-400">{t.faq[k].answer}</AccordionContent>
               </AccordionItem>
             ))}
@@ -223,18 +191,8 @@ const Home = () => {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-24 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="bg-gradient-to-r from-pink-500/10 via-teal-500/10 to-pink-500/10 backdrop-blur-xl rounded-3xl p-12 border border-pink-500/20">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">{t.cta.title1} <span className="text-teal-400">{t.cta.title2}</span> {t.cta.title3}</h2>
-            <p className="text-xl text-gray-300 mb-8">{t.cta.subtitle}</p>
-            <Button data-testid="final-cta" onClick={scrollToForm} size="lg" className="bg-teal-500 hover:bg-teal-400 text-black font-bold px-12 py-6 text-lg transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-teal-500/50">
-              {t.cta.button}
-            </Button>
-          </div>
-        </div>
-      </section>
+      {/* Final CTA — dramatic close */}
+      <FinalCta language={language} scrollToForm={scrollToForm} />
 
       {/* Footer */}
       <footer className="bg-gradient-to-b from-transparent to-pink-500/5 border-t border-pink-500/20 py-12 px-6">
@@ -255,8 +213,9 @@ const Home = () => {
         </div>
       </footer>
 
-      {/* Sticky exit-regret CTA */}
+      {/* Sticky & live elements */}
       <StickyExitCta language={language} scrollToForm={scrollToForm} />
+      <LiveNotifications language={language} />
     </div>
   );
 };
