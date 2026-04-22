@@ -6,6 +6,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { translations, videoURLs } from '../translations';
 import ConversionFunnel from '../components/ConversionFunnel';
 import MicroCommitment from '../components/MicroCommitment';
+import DualPathChoice from '../components/DualPathChoice';
 import OpportunityAwareness from '../components/OpportunityAwareness';
 import TestimonialsSection from '../components/TestimonialsSection';
 import QualificationFunnel from '../components/QualificationFunnel';
@@ -15,11 +16,18 @@ const languageNames = { en: 'English', es: 'Español', ru: 'Русский' };
 
 const Home = () => {
   const [language, setLanguage] = useState('en');
+  const [chosenPath, setChosenPath] = useState(''); // '' | 'part' | 'full'
   const t = translations[language];
   const videoURL = videoURLs[language];
 
   const scrollToForm = () => {
     document.getElementById('apply-form')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handlePathPick = (val) => {
+    // 'part' -> QF hours 'part', 'full' -> QF hours 'full'
+    setChosenPath(val);
+    setTimeout(scrollToForm, 120);
   };
 
   return (
@@ -95,6 +103,9 @@ const Home = () => {
 
       {/* Micro-commitment (3 yes-clicks) */}
       <MicroCommitment language={language} scrollToForm={scrollToForm} />
+
+      {/* Dual path choice */}
+      <DualPathChoice language={language} onChoose={handlePathPick} />
 
       {/* Stats */}
       <section className="py-16 px-6 bg-gradient-to-r from-pink-500/5 to-teal-500/5">
@@ -188,7 +199,7 @@ const Home = () => {
       </section>
 
       {/* Qualification funnel (THE form — uses id="apply-form") */}
-      <QualificationFunnel language={language} />
+      <QualificationFunnel language={language} initialHours={chosenPath} />
 
       {/* FAQ */}
       <section id="faq" className="py-24 px-6 bg-gradient-to-b from-transparent via-teal-500/5 to-transparent">

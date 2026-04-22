@@ -17,6 +17,7 @@ from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depend
 from fastapi.responses import PlainTextResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo import ReturnDocument
 from pydantic import BaseModel, Field, EmailStr, ConfigDict
 
 from adpage_template import render_adpage_html
@@ -123,6 +124,42 @@ class AdPageOut(AdPageIn):
     updated_at: str
 
 
+# --- Applications ---
+class ApplicationIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    # Step 1 — confirmations
+    age_confirm: bool = False
+    english_confirm: bool = False
+    webcam_confirm: bool = False
+    onlyfans_confirm: bool = False
+    brand_confirm: bool = False
+    # Step 2 — lifestyle
+    hours: Optional[str] = ""         # part | steady | full
+    goal: Optional[str] = ""          # debt | freedom | luxury | home
+    # Step 3 — about
+    name: str = Field(..., min_length=1, max_length=80)
+    age: Optional[str] = ""
+    location: Optional[str] = ""
+    socials: Optional[str] = ""
+    message: Optional[str] = ""
+    # Step 4 — contact
+    email: EmailStr
+    contact: Optional[str] = ""
+    # meta
+    language: Optional[str] = "en"
+
+
+class ApplicationOut(ApplicationIn):
+    id: str
+    status: str
+    created_at: str
+    updated_at: str
+
+
+class ApplicationStatusIn(BaseModel):
+    status: str  # new | approved | rejected
+
+
 # ---------- Startup ----------
 @app.on_event("startup")
 async def on_startup():
@@ -131,6 +168,8 @@ async def on_startup():
     await db.users.create_index("id", unique=True)
     await db.adpages.create_index("slug", unique=True)
     await db.adpages.create_index("id", unique=True)
+    await db.applications.create_index("id", unique=True)
+    await db.applications.create_index("created_at")
     # seed admin
     admin_email = os.environ["ADMIN_EMAIL"].lower()
     admin_password = os.environ["ADMIN_PASSWORD"]
@@ -279,6 +318,73 @@ async def adpage_html(pid: str, user: dict = Depends(get_current_user)):
 
 
 # --- Public ---
+@api.get("/public/contact")
+async def public_contact():
+    return {
+        "telegram": os.environ.get("ADMIN_TELEGRAM", ""),
+        "whatsapp": os.environ.get("ADMIN_WHATSAPP", ""),
+    }
+
+
+# --- Applications ---
+ALLOWED_STATUSES = {"new", "approved", "rejected"}
+
+
+@api.post("/applications", response_model=ApplicationOut)
+async def create_application(body: ApplicationIn):
+    if not (body.age_confirm and body.english_confirm):
+        raise HTTPException(status_code=400, detail="18+ and basic English must be confirmed")
+    now = datetime.now(timezone.utc).isoformat()
+    doc = body.model_dump()
+    doc["email"] = doc["email"].lower()
+    doc.update({
+        "id": str(uuid.uuid4()),
+        "status": "new",
+        "created_at": now,
+        "updated_at": now,
+    })
+    await db.applications.insert_one(doc.copy())
+    return doc
+
+
+@api.get("/admin/applications", response_model=List[ApplicationOut])
+async def list_applications(
+    status: Optional[str] = None,
+    user: dict = Depends(get_current_user),
+):
+    q: Dict[str, Any] = {}
+    if status:
+        if status not in ALLOWED_STATUSES:
+            raise HTTPException(status_code=400, detail="Invalid status filter")
+        q["status"] = status
+    items = await db.applications.find(q, {"_id": 0}).sort("created_at", -1).to_list(2000)
+    return items
+
+
+@api.patch("/admin/applications/{aid}", response_model=ApplicationOut)
+async def update_application_status(aid: str, body: ApplicationStatusIn, user: dict = Depends(get_current_user)):
+    if body.status not in ALLOWED_STATUSES:
+        raise HTTPException(status_code=400, detail="Invalid status")
+    res = await db.applications.find_one_and_update(
+        {"id": aid},
+        {"$set": {"status": body.status, "updated_at": datetime.now(timezone.utc).isoformat()}},
+        return_document=ReturnDocument.AFTER,
+        projection={"_id": 0},
+    )
+    if not res:
+        raise HTTPException(status_code=404, detail="Not found")
+    return res
+
+
+@api.delete("/admin/applications/{aid}")
+async def delete_application(aid: str, user: dict = Depends(get_current_user)):
+    res = await db.applications.delete_one({"id": aid})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"ok": True}
+
+
+# --- Public Ad Pages ---
 @api.get("/public/adpages/{slug}", response_model=AdPageOut)
 async def public_adpage(slug: str):
     item = await db.adpages.find_one({"slug": slug}, {"_id": 0})

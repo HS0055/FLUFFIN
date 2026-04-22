@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
-import { ArrowRight, ArrowLeft, CheckCircle2, Sparkles, Shield, Zap } from 'lucide-react';
+import { ArrowRight, ArrowLeft, CheckCircle2, Sparkles, Shield, Zap, Send, MessageCircle, Loader2 } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
-import { saveMockApplication } from '../mock';
+import { api, formatApiError } from '../lib/api';
 
 const content = {
   en: {
@@ -56,6 +56,11 @@ const content = {
     s4_email: 'Email',
     s4_contact: 'Best contact (Telegram @ or WhatsApp number)',
     s4_note: 'By submitting you confirm you are 18+ and agree to our privacy terms. We never share your info.',
+    success_title: "You're in.",
+    success_sub: 'Your application is on our desk. We reply within minutes on Telegram or WhatsApp.',
+    success_tg: 'Open Telegram',
+    success_wa: 'Open WhatsApp',
+    success_reset: 'Submit another application',
   },
   es: {
     eyebrow: 'Solicitud rápida de 4 pasos',
@@ -85,6 +90,11 @@ const content = {
     s4_title: 'Cómo contactarte', s4_sub: 'Respondemos en minutos por Telegram o WhatsApp.',
     s4_email: 'Correo', s4_contact: 'Mejor contacto (Telegram @ o WhatsApp)',
     s4_note: 'Al enviar confirmas que eres 18+ y aceptas nuestra privacidad.',
+    success_title: 'Lo lograste.',
+    success_sub: 'Tu solicitud está en nuestra mesa. Respondemos en minutos por Telegram o WhatsApp.',
+    success_tg: 'Abrir Telegram',
+    success_wa: 'Abrir WhatsApp',
+    success_reset: 'Enviar otra solicitud',
   },
   ru: {
     eyebrow: 'Быстрая заявка — 4 шага',
@@ -114,21 +124,32 @@ const content = {
     s4_title: 'Как с тобой связаться', s4_sub: 'Отвечаем за минуты в Telegram/WhatsApp.',
     s4_email: 'Email', s4_contact: 'Лучший контакт (Telegram @ или WhatsApp)',
     s4_note: 'Отправляя, подтверждаешь 18+ и наши условия приватности.',
+    success_title: 'Ты внутри.',
+    success_sub: 'Твоя заявка у нас. Ответим за минуты в Telegram или WhatsApp.',
+    success_tg: 'Открыть Telegram',
+    success_wa: 'Открыть WhatsApp',
+    success_reset: 'Отправить ещё одну',
   },
 };
 
 const TOTAL_STEPS = 4;
 
-const QualificationFunnel = ({ language = 'en' }) => {
+const QualificationFunnel = ({ language = 'en', initialHours = '' }) => {
   const { toast } = useToast();
   const t = content[language] || content.en;
   const [step, setStep] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(null); // null or { telegram, whatsapp }
   const [data, setData] = useState({
     age_confirm: false, english_confirm: false, webcam_confirm: false, onlyfans_confirm: false, brand_confirm: false,
-    hours: '', goal: '',
+    hours: initialHours || '', goal: '',
     name: '', age: '', location: '', socials: '', message: '',
     email: '', contact: '',
   });
+
+  useEffect(() => {
+    if (initialHours) setData((d) => (d.hours ? d : { ...d, hours: initialHours }));
+  }, [initialHours]);
 
   const set = (k, v) => setData((d) => ({ ...d, [k]: v }));
 
@@ -144,12 +165,34 @@ const QualificationFunnel = ({ language = 'en' }) => {
   };
   const onBack = () => setStep(Math.max(1, step - 1));
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     if (!step4Valid) { toast({ title: t.checkAll }); return; }
-    saveMockApplication({ ...data, language });
-    toast({ title: t.submittingSuccess });
+    setSubmitting(true);
+    try {
+      await api.post('/applications', { ...data, language });
+      // fetch admin contact for Instant Response buttons
+      let contact = { telegram: '', whatsapp: '' };
+      try {
+        const { data: c } = await api.get('/public/contact');
+        contact = c;
+      } catch { /* ignore */ }
+      setSubmitted(contact);
+    } catch (e) {
+      toast({ title: formatApiError(e.response?.data?.detail) || e.message });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const reset = () => {
+    setSubmitted(null);
     setStep(1);
-    setData({ age_confirm: false, english_confirm: false, webcam_confirm: false, onlyfans_confirm: false, brand_confirm: false, hours: '', goal: '', name: '', age: '', location: '', socials: '', message: '', email: '', contact: '' });
+    setData({
+      age_confirm: false, english_confirm: false, webcam_confirm: false, onlyfans_confirm: false, brand_confirm: false,
+      hours: initialHours || '', goal: '',
+      name: '', age: '', location: '', socials: '', message: '',
+      email: '', contact: '',
+    });
   };
 
   const progress = (step / TOTAL_STEPS) * 100;
@@ -176,6 +219,40 @@ const QualificationFunnel = ({ language = 'en' }) => {
         </div>
 
         <div className="bg-gradient-to-br from-pink-500/10 to-teal-500/10 backdrop-blur-xl rounded-3xl border border-pink-500/20 p-6 md:p-10">
+          {submitted ? (
+            <div className="text-center py-6" data-testid="qf-success">
+              <div className="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-pink-500 to-teal-400 flex items-center justify-center mb-5 shadow-2xl shadow-pink-500/30">
+                <CheckCircle2 className="w-10 h-10 text-black" />
+              </div>
+              <h3 className="text-3xl font-bold mb-2">{t.success_title}</h3>
+              <p className="text-zinc-300 max-w-md mx-auto mb-8">{t.success_sub}</p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-lg mx-auto">
+                {submitted.telegram ? (
+                  <a
+                    data-testid="qf-open-telegram"
+                    href={`https://t.me/${String(submitted.telegram).replace(/^@/, '')}`}
+                    target="_blank" rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#229ED9] hover:bg-[#1b8ec4] text-white font-semibold transition-all hover:scale-[1.02]"
+                  >
+                    <Send className="w-4 h-4" /> {t.success_tg}
+                  </a>
+                ) : null}
+                {submitted.whatsapp ? (
+                  <a
+                    data-testid="qf-open-whatsapp"
+                    href={`https://wa.me/${String(submitted.whatsapp).replace(/[^0-9]/g, '')}`}
+                    target="_blank" rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#25D366] hover:bg-[#1ebe57] text-black font-semibold transition-all hover:scale-[1.02]"
+                  >
+                    <MessageCircle className="w-4 h-4" /> {t.success_wa}
+                  </a>
+                ) : null}
+              </div>
+              <button onClick={reset} data-testid="qf-reset" className="mt-8 text-sm text-zinc-400 hover:text-teal-400 underline-offset-4 hover:underline">
+                {t.success_reset}
+              </button>
+            </div>
+          ) : (<>
           {step === 1 && (
             <div className="space-y-5" data-testid="qf-step-1">
               <div>
@@ -269,11 +346,12 @@ const QualificationFunnel = ({ language = 'en' }) => {
                 {t.next} <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             ) : (
-              <Button type="button" onClick={onSubmit} data-testid="qf-submit" className="flex-1 bg-gradient-to-r from-pink-500 to-teal-400 text-black font-bold py-6 text-lg">
-                <CheckCircle2 className="mr-2 w-5 h-5" /> {t.submit}
+              <Button type="button" onClick={onSubmit} disabled={submitting} data-testid="qf-submit" className="flex-1 bg-gradient-to-r from-pink-500 to-teal-400 text-black font-bold py-6 text-lg">
+                {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : (<><CheckCircle2 className="mr-2 w-5 h-5" /> {t.submit}</>)}
               </Button>
             )}
           </div>
+          </>)}
         </div>
       </div>
     </section>

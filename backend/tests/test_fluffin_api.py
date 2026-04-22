@@ -196,3 +196,138 @@ class TestAdPages:
 
 # Stub variable to keep test_public_get import-safe
 _token = ""
+
+
+# ---------------- Public Contact ----------------
+class TestPublicContact:
+    def test_get_contact_returns_strings(self):
+        r = requests.get(f"{API}/public/contact")
+        assert r.status_code == 200
+        body = r.json()
+        assert "telegram" in body and "whatsapp" in body
+        assert isinstance(body["telegram"], str)
+        assert isinstance(body["whatsapp"], str)
+        assert body["telegram"] == "@fluffin_admin"
+        assert body["whatsapp"] == "+10000000000"
+
+
+# ---------------- Applications ----------------
+def _valid_app_payload(name="TEST_Applicant"):
+    return {
+        "age_confirm": True,
+        "english_confirm": True,
+        "webcam_confirm": True,
+        "onlyfans_confirm": True,
+        "brand_confirm": True,
+        "hours": "full",
+        "goal": "freedom",
+        "name": name,
+        "age": "25",
+        "location": "LA",
+        "socials": "@example",
+        "message": "Hello!",
+        "email": f"test_{name.lower()}@example.com",
+        "contact": "@tg_handle",
+        "language": "en",
+    }
+
+
+class TestApplications:
+    created_ids = []
+
+    def test_create_public_success(self):
+        r = requests.post(f"{API}/applications", json=_valid_app_payload("TEST_AppA"))
+        assert r.status_code == 200, r.text
+        data = r.json()
+        assert "_id" not in data
+        assert data["status"] == "new"
+        assert data["id"] and data["created_at"] and data["updated_at"]
+        assert data["name"] == "TEST_AppA"
+        assert data["email"] == "test_test_appa@example.com"
+        TestApplications.created_ids.append(data["id"])
+
+    def test_create_rejects_no_age_confirm(self):
+        p = _valid_app_payload("TEST_NoAge")
+        p["age_confirm"] = False
+        r = requests.post(f"{API}/applications", json=p)
+        assert r.status_code == 400
+        assert "18+" in r.json().get("detail", "")
+
+    def test_create_rejects_no_english(self):
+        p = _valid_app_payload("TEST_NoEng")
+        p["english_confirm"] = False
+        r = requests.post(f"{API}/applications", json=p)
+        assert r.status_code == 400
+
+    def test_create_invalid_email(self):
+        p = _valid_app_payload("TEST_BadEmail")
+        p["email"] = "not-an-email"
+        r = requests.post(f"{API}/applications", json=p)
+        assert r.status_code == 422
+
+    def test_admin_list_requires_auth(self):
+        r = requests.get(f"{API}/admin/applications")
+        assert r.status_code == 401
+
+    def test_admin_list_returns_sorted(self, auth):
+        # Create another to ensure ordering
+        r2 = requests.post(f"{API}/applications", json=_valid_app_payload("TEST_AppB"))
+        assert r2.status_code == 200
+        TestApplications.created_ids.append(r2.json()["id"])
+
+        r = requests.get(f"{API}/admin/applications", headers=auth)
+        assert r.status_code == 200
+        items = r.json()
+        assert isinstance(items, list)
+        for it in items:
+            assert "_id" not in it
+        ts = [it["created_at"] for it in items]
+        assert ts == sorted(ts, reverse=True)
+
+    def test_admin_list_filter_status(self, auth):
+        r = requests.get(f"{API}/admin/applications?status=new", headers=auth)
+        assert r.status_code == 200
+        for it in r.json():
+            assert it["status"] == "new"
+
+    def test_admin_list_invalid_status(self, auth):
+        r = requests.get(f"{API}/admin/applications?status=bad", headers=auth)
+        assert r.status_code == 400
+
+    def test_admin_patch_approve(self, auth):
+        aid = TestApplications.created_ids[0]
+        r = requests.patch(f"{API}/admin/applications/{aid}", json={"status": "approved"}, headers=auth)
+        assert r.status_code == 200, r.text
+        data = r.json()
+        assert data["status"] == "approved"
+        assert data["id"] == aid
+
+    def test_admin_patch_reject(self, auth):
+        aid = TestApplications.created_ids[0]
+        r = requests.patch(f"{API}/admin/applications/{aid}", json={"status": "rejected"}, headers=auth)
+        assert r.status_code == 200
+        assert r.json()["status"] == "rejected"
+
+    def test_admin_patch_back_to_new(self, auth):
+        aid = TestApplications.created_ids[0]
+        r = requests.patch(f"{API}/admin/applications/{aid}", json={"status": "new"}, headers=auth)
+        assert r.status_code == 200
+        assert r.json()["status"] == "new"
+
+    def test_admin_patch_invalid_status(self, auth):
+        aid = TestApplications.created_ids[0]
+        r = requests.patch(f"{API}/admin/applications/{aid}", json={"status": "weird"}, headers=auth)
+        assert r.status_code == 400
+
+    def test_admin_patch_unknown_id(self, auth):
+        r = requests.patch(f"{API}/admin/applications/does-not-exist-xyz", json={"status": "approved"}, headers=auth)
+        assert r.status_code == 404
+
+    def test_zz_admin_delete_cleanup(self, auth):
+        for aid in TestApplications.created_ids:
+            r = requests.delete(f"{API}/admin/applications/{aid}", headers=auth)
+            assert r.status_code == 200
+            assert r.json().get("ok") is True
+            # re-delete -> 404
+            r2 = requests.delete(f"{API}/admin/applications/{aid}", headers=auth)
+            assert r2.status_code == 404

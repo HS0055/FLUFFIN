@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, LogOut, ExternalLink, Pencil, Trash2, Download, Copy, Sparkles, Loader2 } from 'lucide-react';
+import { Plus, LogOut, ExternalLink, Pencil, Trash2, Download, Copy, Sparkles, Loader2, Inbox, LayoutGrid } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { useAuth } from '../../lib/auth';
 import { api, formatApiError } from '../../lib/api';
 import { toast } from 'sonner';
+import ApplicationsTab from './ApplicationsTab';
 
 export default function AdminDashboard() {
   const { logout, user } = useAuth();
   const nav = useNavigate();
+  const [tab, setTab] = useState('adpages');
   const [items, setItems] = useState(null);
   const [err, setErr] = useState('');
 
@@ -73,6 +75,24 @@ export default function AdminDashboard() {
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-10">
+        <div className="flex items-center gap-2 mb-8 border-b border-zinc-900 pb-0">
+          <button
+            data-testid="admin-tab-adpages"
+            onClick={() => setTab('adpages')}
+            className={`px-4 py-2.5 -mb-px border-b-2 text-sm font-semibold inline-flex items-center gap-2 transition-colors ${tab === 'adpages' ? 'border-pink-400 text-white' : 'border-transparent text-zinc-400 hover:text-zinc-200'}`}
+          >
+            <LayoutGrid className="w-4 h-4" /> Ad Pages
+          </button>
+          <button
+            data-testid="admin-tab-applications"
+            onClick={() => setTab('applications')}
+            className={`px-4 py-2.5 -mb-px border-b-2 text-sm font-semibold inline-flex items-center gap-2 transition-colors ${tab === 'applications' ? 'border-teal-400 text-white' : 'border-transparent text-zinc-400 hover:text-zinc-200'}`}
+          >
+            <Inbox className="w-4 h-4" /> Applications
+          </button>
+        </div>
+
+        {tab === 'applications' ? <ApplicationsTab /> : (<>
         <div className="flex items-end justify-between mb-8">
           <div>
             <h1 className="text-4xl font-bold leading-tight">Whale-conversion <span className="bg-gradient-to-r from-pink-400 to-teal-300 text-transparent bg-clip-text">ad pages</span></h1>
@@ -130,6 +150,7 @@ export default function AdminDashboard() {
             ))}
           </div>
         )}
+        </>)}
       </main>
     </div>
   );
