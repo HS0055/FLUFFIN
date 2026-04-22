@@ -1,81 +1,289 @@
 import React, { useState } from 'react';
-import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
-import { ArrowRight, ArrowLeft, CheckCircle } from 'lucide-react';
+import { ArrowRight, ArrowLeft, CheckCircle2, Sparkles, Shield, Zap } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 import { saveMockApplication } from '../mock';
 
-const QualificationFunnel = ({ language }) => {
+const content = {
+  en: {
+    eyebrow: '4-step quick application',
+    title1: 'Are you the',
+    title2: 'one in 500',
+    subtitle: "Most girls we accept earn their first payout within 72 hours. Let's see if you're a fit.",
+    step: 'Step',
+    of: 'of',
+    next: 'Continue',
+    back: 'Back',
+    submit: 'Claim my spot',
+    submittingSuccess: 'You\'re in. We\'ll DM you within minutes on Telegram/WhatsApp.',
+    checkAll: 'Please confirm all required points to continue',
+    steps: ['The basics', 'Your lifestyle', 'About you', 'One last thing'],
+
+    s1_title: 'The non-negotiables',
+    s1_sub: 'These keep our community safe and premium. Tick what\'s true for you.',
+    s1_age: 'I am 18 years or older',
+    s1_english: 'I can hold a basic English conversation',
+    s1_webcam: 'I\'m open to live webcam sessions (we never force you on camera)',
+    s1_of: 'I\'m open to building an OnlyFans presence',
+    s1_brand: 'I want to build a long-term luxury brand — not just quick money',
+
+    s2_title: "The lifestyle you're stepping into",
+    s2_sub: 'No pressure — just pick what fits. You keep control.',
+    s2_hours: 'How many hours/day can you work?',
+    s2_h1: '2–4h (part-time)',
+    s2_h2: '4–6h (steady)',
+    s2_h3: '6–8h (full-time empire mode)',
+    s2_goal: 'Your 90-day goal',
+    s2_g1: 'Pay off debt',
+    s2_g2: 'Financial freedom',
+    s2_g3: 'Luxury lifestyle',
+    s2_g4: 'Buy a home / car',
+
+    s3_title: 'Tell us about you',
+    s3_name: 'First name',
+    s3_age: 'Age',
+    s3_location: 'City / Country',
+    s3_socials: 'Instagram / Twitter (optional)',
+    s3_message: 'Why do you want this?',
+    s3_messagePh: "One or two lines — we read every application personally.",
+
+    s4_title: 'How we reach you',
+    s4_sub: 'We respond within minutes on Telegram or WhatsApp.',
+    s4_email: 'Email',
+    s4_contact: 'Best contact (Telegram @ or WhatsApp number)',
+    s4_note: 'By submitting you confirm you are 18+ and agree to our privacy terms. We never share your info.',
+  },
+  es: {
+    eyebrow: 'Solicitud rápida de 4 pasos',
+    title1: '¿Eres la',
+    title2: 'una entre 500?',
+    subtitle: 'La mayoría de las chicas que aceptamos cobran su primer pago en 72h. Veamos si encajas.',
+    step: 'Paso', of: 'de', next: 'Continuar', back: 'Atrás',
+    submit: 'Reservar mi cupo',
+    submittingSuccess: 'Lo lograste. Te escribimos en minutos por Telegram/WhatsApp.',
+    checkAll: 'Marca todos los puntos requeridos para continuar',
+    steps: ['Lo básico', 'Tu estilo', 'Sobre ti', 'Último paso'],
+    s1_title: 'No negociable', s1_sub: 'Esto mantiene segura y premium nuestra comunidad.',
+    s1_age: 'Tengo 18 años o más',
+    s1_english: 'Puedo mantener una conversación básica en inglés',
+    s1_webcam: 'Estoy abierta a sesiones en webcam (nunca te obligamos)',
+    s1_of: 'Estoy abierta a construir una presencia en OnlyFans',
+    s1_brand: 'Quiero construir una marca de lujo a largo plazo',
+    s2_title: 'El estilo de vida que eliges', s2_sub: 'Sin presión — tú eliges.',
+    s2_hours: '¿Cuántas horas/día puedes trabajar?',
+    s2_h1: '2–4h (parcial)', s2_h2: '4–6h (constante)', s2_h3: '6–8h (imperio)',
+    s2_goal: 'Meta a 90 días',
+    s2_g1: 'Pagar deudas', s2_g2: 'Libertad financiera', s2_g3: 'Estilo de vida de lujo', s2_g4: 'Comprar casa/auto',
+    s3_title: 'Cuéntanos sobre ti', s3_name: 'Nombre', s3_age: 'Edad', s3_location: 'Ciudad / País',
+    s3_socials: 'Instagram / Twitter (opcional)', s3_message: '¿Por qué lo quieres?',
+    s3_messagePh: 'Una o dos líneas — leemos cada solicitud.',
+    s4_title: 'Cómo contactarte', s4_sub: 'Respondemos en minutos por Telegram o WhatsApp.',
+    s4_email: 'Correo', s4_contact: 'Mejor contacto (Telegram @ o WhatsApp)',
+    s4_note: 'Al enviar confirmas que eres 18+ y aceptas nuestra privacidad.',
+  },
+  ru: {
+    eyebrow: 'Быстрая заявка — 4 шага',
+    title1: 'Ты та самая',
+    title2: 'одна из 500?',
+    subtitle: 'Большинство девушек получают первую выплату за 72 часа. Давай проверим — твоё ли это.',
+    step: 'Шаг', of: 'из', next: 'Далее', back: 'Назад',
+    submit: 'Занять место',
+    submittingSuccess: 'Ты внутри. Напишем в Telegram/WhatsApp через минуту.',
+    checkAll: 'Подтверди все пункты, чтобы продолжить',
+    steps: ['Основное', 'Твой ритм', 'О тебе', 'Последний шаг'],
+    s1_title: 'Без компромиссов', s1_sub: 'Эти пункты защищают наше сообщество.',
+    s1_age: 'Мне 18 лет или больше',
+    s1_english: 'Я могу вести базовый разговор на английском',
+    s1_webcam: 'Я открыта для вебкам-сессий (никогда не заставляем)',
+    s1_of: 'Я открыта строить OnlyFans-присутствие',
+    s1_brand: 'Хочу строить долгосрочный люкс-бренд',
+    s2_title: 'Образ жизни, который ты выбираешь', s2_sub: 'Без давления — ты сама выбираешь.',
+    s2_hours: 'Сколько часов/день можешь работать?',
+    s2_h1: '2–4ч (частично)', s2_h2: '4–6ч (стабильно)', s2_h3: '6–8ч (полная империя)',
+    s2_goal: 'Цель на 90 дней',
+    s2_g1: 'Закрыть долги', s2_g2: 'Финансовая свобода', s2_g3: 'Роскошь', s2_g4: 'Квартира/авто',
+    s3_title: 'Расскажи о себе', s3_name: 'Имя', s3_age: 'Возраст', s3_location: 'Город / Страна',
+    s3_socials: 'Instagram / Twitter (опционально)', s3_message: 'Почему ты хочешь это?',
+    s3_messagePh: 'Одна-две строки — мы читаем каждую заявку.',
+    s4_title: 'Как с тобой связаться', s4_sub: 'Отвечаем за минуты в Telegram/WhatsApp.',
+    s4_email: 'Email', s4_contact: 'Лучший контакт (Telegram @ или WhatsApp)',
+    s4_note: 'Отправляя, подтверждаешь 18+ и наши условия приватности.',
+  },
+};
+
+const TOTAL_STEPS = 4;
+
+const QualificationFunnel = ({ language = 'en' }) => {
   const { toast } = useToast();
+  const t = content[language] || content.en;
   const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState({
-    ageConfirm: false,
-    webcamConfirm: false,
-    onlyfansConfirm: false,
-    comfortConfirm: false,
-    englishConfirm: false,
-    name: '',
-    email: '',
-    age: '',
-    location: '',
-    experience: '',
-    currentWork: '',
-    goals: '',
-    hoursAvailable: '',
-    socials: '',
-    message: '',
-    startDate: ''
+  const [data, setData] = useState({
+    age_confirm: false, english_confirm: false, webcam_confirm: false, onlyfans_confirm: false, brand_confirm: false,
+    hours: '', goal: '',
+    name: '', age: '', location: '', socials: '', message: '',
+    email: '', contact: '',
   });
 
-  const content = {
-    en: {
-      step1Title: 'Are You Qualified?',
-      next: 'Continue',
-      back: 'Back',
-      submit: 'Submit Application',
-      checkAll: 'Please check all required boxes',
-      stepOf: 'Step {current} of 4'
-    },
-    es: {
-      step1Title: 'Estas Calificada?',
-      next: 'Continuar',
-      back: 'Atras',
-      submit: 'Enviar Solicitud',
-      checkAll: 'Marca todas las casillas',
-      stepOf: 'Paso {current} de 4'
-    },
-    ru: {
-      step1Title: 'Ty Podhodish?',
-      next: 'Prodolzhit',
-      back: 'Nazad',
-      submit: 'Otpravit Zayavku',
-      checkAll: 'Otmet vse punkty',
-      stepOf: 'Shag {current} iz 4'
-    }
+  const set = (k, v) => setData((d) => ({ ...d, [k]: v }));
+
+  const step1Valid = data.age_confirm && data.english_confirm && data.webcam_confirm && data.onlyfans_confirm && data.brand_confirm;
+  const step2Valid = data.hours && data.goal;
+  const step3Valid = data.name.trim() && data.age && data.location.trim() && data.message.trim();
+  const step4Valid = /.+@.+\..+/.test(data.email) && data.contact.trim();
+  const canNext = { 1: step1Valid, 2: step2Valid, 3: step3Valid, 4: step4Valid }[step];
+
+  const onNext = () => {
+    if (!canNext) { toast({ title: t.checkAll, description: '' }); return; }
+    if (step < TOTAL_STEPS) setStep(step + 1);
   };
+  const onBack = () => setStep(Math.max(1, step - 1));
 
-  const t = content[language] || content.en;
-
-  const handleNext = () => {
-    setStep(step + 1);
-  };
-
-  const handleBack = () => {
-    setStep(step - 1);
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    saveMockApplication(formData);
-    toast({
-      title: 'Application Submitted!',
-      description: 'We will review and contact you within 24 hours.',
-    });
+  const onSubmit = () => {
+    if (!step4Valid) { toast({ title: t.checkAll }); return; }
+    saveMockApplication({ ...data, language });
+    toast({ title: t.submittingSuccess });
     setStep(1);
+    setData({ age_confirm: false, english_confirm: false, webcam_confirm: false, onlyfans_confirm: false, brand_confirm: false, hours: '', goal: '', name: '', age: '', location: '', socials: '', message: '', email: '', contact: '' });
   };
+
+  const progress = (step / TOTAL_STEPS) * 100;
 
   return (
-    <section id=\"apply-form\" className=\"py-24 px-6 bg-gradient-to-b from-black via-pink-500/5 to-black\">\n      <div className=\"max-w-3xl mx-auto\">\n        <div className=\"mb-8\">\n          <div className=\"w-full h-2 bg-gray-800 rounded-full overflow-hidden\">\n            <div \n              className=\"h-full bg-gradient-to-r from-pink-500 to-teal-500 transition-all duration-500\"\n              style={{ width: `${(step / 4) * 100}%` }}\n            ></div>\n          </div>\n        </div>\n\n        <Card className=\"p-8 md:p-12 bg-gradient-to-br from-pink-500/10 to-teal-500/10 border-pink-500/30\">\n          <div className=\"text-center mb-8\">\n            <h2 className=\"text-4xl font-bold mb-2 text-teal-400\">{t.step1Title}</h2>\n          </div>\n\n          <div className=\"flex gap-4 mt-8\">\n            {step > 1 && (\n              <Button \n                type=\"button\"\n                onClick={handleBack}\n                variant=\"outline\"\n                className=\"flex-1\"\n              >\n                <ArrowLeft className=\"mr-2 w-5 h-5\" />\n                {t.back}\n              </Button>\n            )}\n            \n            {step < 4 ? (\n              <Button \n                type=\"button\"\n                onClick={handleNext}\n                className=\"flex-1 bg-teal-500 hover:bg-teal-400 text-black font-bold\"\n              >\n                {t.next}\n                <ArrowRight className=\"ml-2 w-5 h-5\" />\n              </Button>\n            ) : (\n              <Button \n                type=\"button\"\n                onClick={handleSubmit}\n                className=\"flex-1 bg-gradient-to-r from-pink-500 to-teal-500 text-white font-bold\"\n              >\n                <CheckCircle className=\"mr-2 w-5 h-5\" />\n                {t.submit}\n              </Button>\n            )}\n          </div>\n        </Card>\n      </div>\n    </section>\n  );\n};\n\nexport default QualificationFunnel;
+    <section id="apply-form" data-testid="qualification-funnel" className="py-24 px-6 bg-gradient-to-b from-black via-pink-500/5 to-black relative">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-500/10 border border-teal-400/30 text-teal-300 text-xs font-bold uppercase tracking-widest">
+            <Sparkles className="w-3.5 h-3.5" /> {t.eyebrow}
+          </div>
+          <h2 className="mt-4 text-4xl md:text-5xl font-bold">
+            {t.title1} <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-teal-400">{t.title2}</span>
+          </h2>
+          <p className="mt-3 text-lg text-gray-300 max-w-2xl mx-auto">{t.subtitle}</p>
+        </div>
+
+        <div className="mb-6 flex items-center gap-3">
+          <div className="text-xs uppercase tracking-widest text-zinc-400 shrink-0">{t.step} {step} {t.of} {TOTAL_STEPS}</div>
+          <div className="flex-1 h-1.5 bg-zinc-900 rounded-full overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-pink-500 to-teal-400 transition-all duration-500" style={{ width: `${progress}%` }} />
+          </div>
+          <div className="text-xs text-zinc-400 shrink-0 hidden sm:block">{t.steps[step - 1]}</div>
+        </div>
+
+        <div className="bg-gradient-to-br from-pink-500/10 to-teal-500/10 backdrop-blur-xl rounded-3xl border border-pink-500/20 p-6 md:p-10">
+          {step === 1 && (
+            <div className="space-y-5" data-testid="qf-step-1">
+              <div>
+                <h3 className="text-2xl font-bold mb-1">{t.s1_title}</h3>
+                <p className="text-gray-400">{t.s1_sub}</p>
+              </div>
+              {[
+                ['age_confirm', t.s1_age],
+                ['english_confirm', t.s1_english],
+                ['webcam_confirm', t.s1_webcam],
+                ['onlyfans_confirm', t.s1_of],
+                ['brand_confirm', t.s1_brand],
+              ].map(([k, label]) => (
+                <label key={k} data-testid={`qf-check-${k}`} className="flex items-start gap-3 p-4 rounded-xl bg-black/40 border border-zinc-800 hover:border-teal-400/40 cursor-pointer transition-colors">
+                  <Checkbox checked={data[k]} onCheckedChange={(v) => set(k, Boolean(v))} className="mt-0.5 border-zinc-600 data-[state=checked]:bg-teal-500 data-[state=checked]:border-teal-500" />
+                  <span className="text-base text-zinc-100">{label}</span>
+                </label>
+              ))}
+              <div className="flex items-center gap-2 text-xs text-teal-300/80 mt-2"><Shield className="w-4 h-4" /> Your boundaries — our respect. Always.</div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-6" data-testid="qf-step-2">
+              <div>
+                <h3 className="text-2xl font-bold mb-1">{t.s2_title}</h3>
+                <p className="text-gray-400">{t.s2_sub}</p>
+              </div>
+              <div>
+                <div className="text-sm uppercase tracking-widest text-zinc-400 mb-2">{t.s2_hours}</div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {[['part', t.s2_h1], ['steady', t.s2_h2], ['full', t.s2_h3]].map(([val, label]) => (
+                    <button key={val} type="button" onClick={() => set('hours', val)} data-testid={`qf-hours-${val}`}
+                      className={`p-4 rounded-xl border text-left transition-all ${data.hours === val ? 'bg-gradient-to-br from-pink-500/20 to-teal-500/20 border-teal-400 text-white' : 'bg-black/40 border-zinc-800 text-zinc-300 hover:border-pink-400/50'}`}>
+                      <div className="font-semibold">{label}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="text-sm uppercase tracking-widest text-zinc-400 mb-2">{t.s2_goal}</div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[['debt', t.s2_g1], ['freedom', t.s2_g2], ['luxury', t.s2_g3], ['home', t.s2_g4]].map(([val, label]) => (
+                    <button key={val} type="button" onClick={() => set('goal', val)} data-testid={`qf-goal-${val}`}
+                      className={`p-3 rounded-xl border text-sm text-center transition-all ${data.goal === val ? 'bg-gradient-to-br from-pink-500/20 to-teal-500/20 border-teal-400 text-white' : 'bg-black/40 border-zinc-800 text-zinc-300 hover:border-pink-400/50'}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-4" data-testid="qf-step-3">
+              <div>
+                <h3 className="text-2xl font-bold mb-1">{t.s3_title}</h3>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <Field label={t.s3_name}><Input data-testid="qf-name" value={data.name} onChange={(e) => set('name', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
+                <Field label={t.s3_age}><Input data-testid="qf-age" type="number" min={18} value={data.age} onChange={(e) => set('age', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
+                <Field label={t.s3_location} full><Input data-testid="qf-location" value={data.location} onChange={(e) => set('location', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
+                <Field label={t.s3_socials} full><Input data-testid="qf-socials" value={data.socials} onChange={(e) => set('socials', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
+                <Field label={t.s3_message} full><Textarea data-testid="qf-message" rows={3} value={data.message} onChange={(e) => set('message', e.target.value)} placeholder={t.s3_messagePh} className="bg-black/50 border-zinc-800 text-white" /></Field>
+              </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-4" data-testid="qf-step-4">
+              <div>
+                <h3 className="text-2xl font-bold mb-1">{t.s4_title}</h3>
+                <p className="text-gray-400">{t.s4_sub}</p>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <Field label={t.s4_email}><Input data-testid="qf-email" type="email" value={data.email} onChange={(e) => set('email', e.target.value)} className="bg-black/50 border-zinc-800 text-white" /></Field>
+                <Field label={t.s4_contact}><Input data-testid="qf-contact" value={data.contact} onChange={(e) => set('contact', e.target.value)} placeholder="@yourname / +1..." className="bg-black/50 border-zinc-800 text-white" /></Field>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-zinc-400 mt-2"><Zap className="w-4 h-4 text-teal-400" /> {t.s4_note}</div>
+            </div>
+          )}
+
+          <div className="flex gap-3 mt-8">
+            {step > 1 && (
+              <Button type="button" onClick={onBack} variant="outline" data-testid="qf-back" className="flex-1 border-zinc-700 text-zinc-200 hover:bg-zinc-900 hover:border-pink-400">
+                <ArrowLeft className="mr-2 w-4 h-4" /> {t.back}
+              </Button>
+            )}
+            {step < TOTAL_STEPS ? (
+              <Button type="button" onClick={onNext} data-testid="qf-next" className="flex-1 bg-gradient-to-r from-pink-500 to-teal-400 text-black font-bold">
+                {t.next} <ArrowRight className="ml-2 w-4 h-4" />
+              </Button>
+            ) : (
+              <Button type="button" onClick={onSubmit} data-testid="qf-submit" className="flex-1 bg-gradient-to-r from-pink-500 to-teal-400 text-black font-bold py-6 text-lg">
+                <CheckCircle2 className="mr-2 w-5 h-5" /> {t.submit}
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+function Field({ label, children, full }) {
+  return (
+    <div className={full ? 'md:col-span-2' : ''}>
+      <div className="text-xs uppercase tracking-widest text-zinc-400 mb-1">{label}</div>
+      {children}
+    </div>
+  );
+}
+
+export default QualificationFunnel;
